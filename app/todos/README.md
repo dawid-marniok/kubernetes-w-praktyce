@@ -10,7 +10,7 @@ przeglądarka ──► web (nginx + React) ──/api──► api (Node.js + E
 
 | Usługa | Obraz | Port w kontenerze | Port na hoście | Co robi |
 |---|---|---|---|---|
-| `web` | budowany z `frontend/` (finalnie `nginxinc/nginx-unprivileged:1.29-alpine`) | 8080 | 3000 | serwuje zbudowanego Reacta, a `/api/…` przekazuje do `api` |
+| `web` | budowany z `frontend/` (finalnie `nginxinc/nginx-unprivileged:1.30-alpine`) | 8080 | 3000 | serwuje zbudowanego Reacta, a `/api/…` przekazuje do `api` |
 | `api` | budowany z `backend/` (`node:22-alpine`) | 3001 | 3001 | REST API, zapisuje zadania w MongoDB |
 | `mongo` | `mongo:7.0` (zmienna `MONGO_IMAGE`, patrz niżej) | 27017 | — (tylko w sieci compose) | baza, dane w wolumenie `mongodb_data` |
 | `mongo-express` | `mongo-express:1.0.2-20-alpine3.19` | 8081 | 8081 | panel WWW do bazy, tylko z `--profile debug` |

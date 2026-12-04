@@ -18,7 +18,7 @@ Podstawa: kroki 1–4, reszta dla chętnych.
 - Mac z procesorem M (arm64): klaster w dniach 2–5 ma węzły amd64. Obraz do rejestru budujesz z `--platform linux/amd64` (krok 4).
 - Ściąga instrukcji: `FROM`, `WORKDIR`, `COPY`, `RUN`, `ENV`, `ARG`, `EXPOSE`, `USER`, `HEALTHCHECK`, `LABEL`, `CMD` / `ENTRYPOINT`. Dokumentacja: <https://docs.docker.com/reference/dockerfile/>.
 
-Obrazy bazowe w tym labie: `nginx:1.29-alpine`, `node:22-alpine`, `golang:1.25`, `alpine:3.22`, `python:3.13-slim`, `ubuntu:24.04`. Zawsze z tagiem, nigdy `latest`.
+Obrazy bazowe w tym labie: `nginx:1.30-alpine`, `node:22-alpine`, `golang:1.27`, `alpine:3.22`, `python:3.13-slim`, `ubuntu:24.04`. Zawsze z tagiem, nigdy `latest`.
 
 ---
 
@@ -28,7 +28,7 @@ Obrazy bazowe w tym labie: `nginx:1.29-alpine`, `node:22-alpine`, `golang:1.25`,
 
 W katalogu `nginx/` jest `index.html`. Napisz `nginx/Dockerfile`, który:
 
-- startuje od `nginx:1.29-alpine`,
+- startuje od `nginx:1.30-alpine`,
 - kopiuje `index.html` do `/usr/share/nginx/html/`,
 - ma etykietę `org.opencontainers.image.version` z wartością `1.0.0` (instrukcja `LABEL`),
 - dokumentuje port 80 (`EXPOSE`).
@@ -181,8 +181,8 @@ docker buildx imagetools inspect <REJESTR>/node-app:1.0.0 --format '{{.Image.Arc
 
 W katalogu `go/` są `main.go` i `go.mod` (bez zależności zewnętrznych). Napisz **dwa** pliki:
 
-- `go/Dockerfile.single`: `FROM golang:1.25`, skopiuj kod, `go build`, uruchom binarkę.
-- `go/Dockerfile`: etap `build` na `golang:1.25` buduje statyczną binarkę (`CGO_ENABLED=0`), etap końcowy na `alpine:3.22` (albo `gcr.io/distroless/static-debian12:nonroot`) zawiera **tylko** binarkę i uruchamia ją jako użytkownik bez roota. Najpierw skopiuj `go.mod` (i ewentualnie `go.sum`), potem kod.
+- `go/Dockerfile.single`: `FROM golang:1.27`, skopiuj kod, `go build`, uruchom binarkę.
+- `go/Dockerfile`: etap `build` na `golang:1.27` buduje statyczną binarkę (`CGO_ENABLED=0`), etap końcowy na `alpine:3.22` (albo `gcr.io/distroless/static-debian12:nonroot`) zawiera **tylko** binarkę i uruchamia ją jako użytkownik bez roota. Najpierw skopiuj `go.mod` (i ewentualnie `go.sum`), potem kod.
 
 ```bash
 docker build -f go/Dockerfile.single -t go-app:single go

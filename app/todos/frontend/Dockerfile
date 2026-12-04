@@ -9,7 +9,7 @@ RUN npm run build
 # --- Etap 2: tylko statyczne pliki + nginx ---
 # nginx-unprivileged: oficjalny wariant od twórców nginx, działa jako UID 101 (nie root)
 # i słucha na porcie 8080 (porty <1024 wymagałyby roota).
-FROM nginxinc/nginx-unprivileged:1.29-alpine
+FROM nginxinc/nginx-unprivileged:1.30-alpine
 
 # Domyślny adres backendu — w compose to usługa "api", w Kubernetesie Service "api"
 ENV API_HOST=api \

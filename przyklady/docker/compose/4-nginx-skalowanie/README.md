@@ -14,7 +14,7 @@ curl ──► nginx :8080 ──► web (replika 1) ┐
 
 | Usługa | Obraz | Port na hoście | Uwagi |
 |---|---|---|---|
-| `nginx` | `nginx:1.29-alpine` | 8080 → 80 | load balancer, konfiguracja `nginx/nginx.conf` |
+| `nginx` | `nginx:1.30-alpine` | 8080 → 80 | load balancer, konfiguracja `nginx/nginx.conf` |
 | `web` | budowany z `app/` (`python:3.13-slim`) | — (tylko `expose: 5000`) | Flask, `/whoami` zwraca nazwę kontenera |
 | `db` | `postgres:18` | — | wolumen `postgres_data` |
 | `pgadmin` | `dpage/pgadmin4:9.18` | 5050 → 80 | tylko z `--profile debug` |

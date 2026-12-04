@@ -1,0 +1,10 @@
+# Wartości Helma dla Traefika na kind: Ingress (klasa traefik) i Gateway API (GatewayClass traefik).
+# Chart sam tworzy Gateway traefik-gateway w namespace traefik. Wymaga CRD Gateway API (setup/kind/README.md, „Traefik na kind”).
+providers:
+  kubernetesGateway:
+    enabled: true                # Traefik obsługuje też Gateway i HTTPRoute, nie tylko Ingress
+gateway:
+  listeners:
+    web:
+      namespacePolicy:
+        from: All                # HTTPRoute z każdego namespace może podpiąć się pod traefik-gateway

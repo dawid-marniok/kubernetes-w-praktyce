@@ -209,7 +209,7 @@ docker inspect lab04-api-1 --format 'ro={{.HostConfig.ReadonlyRootfs}} cap={{.Ho
 
 ### D. Skalowanie za nginx
 
-W `przyklady/docker/compose/4-nginx-skalowanie` uruchom `docker compose up -d --build --scale web=3` i kilka razy `curl -s localhost:8080/whoami`. Każda odpowiedź może przyjść z innego kontenera, a nginx zna tylko nazwę `web`.
+W `przyklady/docker/compose/4-nginx-skalowanie` (z katalogu labu: `cd ../../przyklady/docker/compose/4-nginx-skalowanie`) uruchom `docker compose up -d --build --scale web=3` i kilka razy `curl -s localhost:8080/whoami`. Każda odpowiedź może przyjść z innego kontenera, a nginx zna tylko nazwę `web`.
 
 ## SUKCES
 

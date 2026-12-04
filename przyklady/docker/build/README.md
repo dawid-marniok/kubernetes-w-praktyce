@@ -6,7 +6,7 @@
 
 | Katalog | Co pokazuje | Obraz bazowy | Port |
 |---|---|---|---|
-| `1-nginx/` | własna strona w obrazie nginx: `RUN`, `COPY`, `ENV`, `EXPOSE`, `VOLUME`, `CMD` | `nginx:1.29` | 80 |
+| `1-nginx/` | własna strona w obrazie nginx: `RUN`, `COPY`, `ENV`, `EXPOSE`, `VOLUME`, `CMD` | `nginx:1.30` | 80 |
 | `2-node/` | aplikacja Node.js: kolejność warstw pod cache, `npm ci`, `.dockerignore`, `USER` | `node:22-alpine` | 3000 |
 | `3-dotnet-multistage/` | multi-stage build (.NET 10) i porównanie z jednym etapem | `mcr.microsoft.com/dotnet/sdk:10.0` → `aspnet:10.0` | 8080 |
 

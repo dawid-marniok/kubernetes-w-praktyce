@@ -5,7 +5,7 @@ name: nginx-advanced            # nazwa projektu (zamiast nazwy katalogu)
 
 services:
   nginx:
-    image: nginx:1.29
+    image: nginx:1.30
     container_name: nginx-advanced   # stała nazwa kontenera (uwaga: blokuje --scale)
     ports:
       - "8889:80"

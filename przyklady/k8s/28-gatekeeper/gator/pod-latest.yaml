@@ -1,9 +1,0 @@
-apiVersion: v1
-kind: Pod
-metadata:
-  name: zly-latest
-  namespace: demo
-spec:
-  containers:
-  - name: app
-    image: nginx:latest

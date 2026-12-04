@@ -7,7 +7,7 @@ Każdy temat to krótka teoria, pokaz prowadzącego i lab, który robisz samodzi
 
 1. Przed szkoleniem: Docker Desktop, git i klon tego repo — [`setup/README.md`](setup/README.md), część „Dzień 1”.
 2. Rano w dniu 2: `kubectl` i logowanie do klastra kontem AWS z karty dostępowej — [`setup/README.md`](setup/README.md), część „Dni 2–5”.
-3. Dla chętnych: ćwiczenia z węzłami (taint, drain, etykiety węzłów) na lokalnym klastrze kind — [`setup/kind.md`](setup/kind.md) i [`przyklady/k8s/15-affinity-taints/kind-taint-pdb-drain/`](przyklady/k8s/15-affinity-taints/kind-taint-pdb-drain/). Na wspólnym klastrze węzłów nie ruszamy.
+3. Dla chętnych: ćwiczenia z węzłami (taint, drain, etykiety węzłów) na lokalnym klastrze kind — [`setup/kind.md`](setup/kind.md); manifesty do nich dochodzą w dniu 3 (`przyklady/`, temat affinity i taints). Na wspólnym klastrze węzłów nie ruszamy.
 
 Laby z danego dnia pojawiają się w repo rano. Na start każdego dnia:
 
@@ -41,8 +41,8 @@ Zajęcia 9:00–17:00, przerwy 10:45–11:00, 13:00–13:45 (obiad) i 15:00–15
 
 ## Zasady na wspólnym klastrze
 
-- Pracujesz w swoim namespace (nazwa = Twój login z karty, np. `adamd`). Jest ustawiony jako domyślny, więc w labach **nie piszesz `-n`**.
+- Pracujesz w swoim namespace (nazwa = Twój login z karty, np. `anna`). Jest ustawiony jako domyślny, więc w labach **nie piszesz `-n`**.
 - W namespace jest limit zasobów (ResourceQuota). Kontener bez `resources` dostaje wartości domyślne, ale w labach i tak je wpisujemy.
-- Obrazy zawsze z wersją (`nginx:1.29`), nigdy `latest`.
+- Obrazy zawsze z wersją (`nginx:1.30`), nigdy `latest`.
 - Karta dostępowa i sesja `aws login` to Twoje hasło do klastra: karty nie wrzucaj do repo ani na czat ogólny.
 - Coś nie działa (dostęp, `Forbidden`, pod wisi w `Pending`) — pisz od razu na czacie.

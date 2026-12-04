@@ -11,10 +11,17 @@ blad()  { printf '  ❌ %s\n' "$1"; BLEDY=$((BLEDY + 1)); }
 # wersja „x.y…” → liczba x*1000+y, do porównań
 num()   { awk -F. '{ printf "%d", $1 * 1000 + $2 }' <<<"$1"; }
 
-OBRAZY="nginx:1.29 nginx:1.29-alpine ubuntu:24.04 busybox:1.37 alpine:3.22 postgres:18 redis:8.2-alpine
-nicolaka/netshoot:v0.14 node:22-alpine python:3.13-slim golang:1.25 gcr.io/distroless/static-debian12:nonroot
-nginxinc/nginx-unprivileged:1.29-alpine mcr.microsoft.com/dotnet/sdk:10.0 mcr.microsoft.com/dotnet/aspnet:10.0
+OBRAZY="nginx:1.30 nginx:1.30-alpine ubuntu:24.04 busybox:1.37 alpine:3.22 postgres:18 redis:8.2-alpine
+nicolaka/netshoot:v0.14 node:22-alpine python:3.13-slim golang:1.27 gcr.io/distroless/static-debian12:nonroot
+nginxinc/nginx-unprivileged:1.30-alpine mcr.microsoft.com/dotnet/sdk:10.0 mcr.microsoft.com/dotnet/aspnet:10.0
 mongo:7.0 mongo-express:1.0.2-20-alpine3.19"
+
+if [[ $(uname -s) == MINGW* || $(uname -s) == MSYS* ]]; then
+  echo "Git Bash (Windows)"
+  if [[ ${MSYS_NO_PATHCONV:-} == 1 ]]; then ok "MSYS_NO_PATHCONV=1"
+  else blad "brak MSYS_NO_PATHCONV=1 — wpisz: echo 'export MSYS_NO_PATHCONV=1' >> ~/.bashrc i otwórz Git Bash ponownie (setup/README.md)"; fi
+  echo
+fi
 
 echo "Docker"
 if ! command -v docker >/dev/null 2>&1; then
@@ -67,7 +74,7 @@ else
 fi
 
 echo; echo "Porty używane w labach dnia 1"
-for p in 8080 8081 8082 8090 3000 5001; do
+for p in 8080 8081 8082 8090 3000 3001 5001; do
   if (exec 3<>"/dev/tcp/127.0.0.1/$p") 2>/dev/null; then
     uwaga "port $p zajęty — zamknij program albo kontener, który go używa (docker ps)"
   else

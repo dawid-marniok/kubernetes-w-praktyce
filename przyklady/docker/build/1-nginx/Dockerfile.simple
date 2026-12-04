@@ -1,5 +1,5 @@
 # Najprostszy wariant: obraz nginx + doinstalowane narzędzia, bez własnej strony
-FROM nginx:1.29
+FROM nginx:1.30
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends vim curl \

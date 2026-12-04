@@ -6,6 +6,7 @@ Pełna instrukcja (instalacja kind, konteksty, `kind load`, typowe problemy): [`
 |---|---|
 | `kind-szkolenie.yaml` | klaster `szkolenie`: 1 control plane + 2 workery, Kubernetes 1.35, porty `localhost:8088`→80, `8443`→443, `30000`–`30002` → NodePorty |
 | `metrics-server/metrics-server.yaml` | metrics-server pod `kubectl top` i HPA, zwykły YAML (`kubectl apply -f`) |
+| `traefik-values.yaml` | wartości Helma dla Traefika: Ingress (klasa `traefik`) i Gateway API na kind |
 
 ## Szybki start
 
@@ -107,3 +108,21 @@ Do labów szkolenia używaj `kind-szkolenie.yaml`. Klaster wyklikany w Docker De
 ```bash
 kind delete cluster --name szkolenie
 ```
+
+## Traefik na kind (Ingress i Gateway API)
+
+Na klastrze szkoleniowym Traefik już działa. Na kind instalujesz go sam: najpierw CRD Gateway API (typy `Gateway`, `HTTPRoute`), potem chart. Z katalogu głównego repo:
+
+```bash
+kubectl config current-context                  # musi być kind-szkolenie
+kubectl apply --server-side -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.6.1/standard-install.yaml
+helm repo add traefik https://traefik.github.io/charts
+helm install traefik traefik/traefik --version 41.7.1 -n traefik --create-namespace -f setup/kind/traefik-values.yaml --wait
+kubectl get ingressclass,gatewayclass,gateway -A     # traefik, traefik, traefik-gateway PROGRAMMED True
+kubectl port-forward -n traefik svc/traefik 8080:80  # osobny terminal; ruch: curl -H "Host: <login>.local" localhost:8080
+```
+
+Różnice względem klastra szkoleniowego:
+- host `<login>.local` i nagłówek `Host` zamiast `<login>.<DOMENA>`: domena szkolenia wskazuje na klaster w AWS,
+- bez TLS z Let's Encrypt: Let's Encrypt nie dotrze do Twojego laptopa,
+- Gateway API: zamiast własnego `gateway.yaml` używasz `traefik-gateway` z chartu (`parentRefs` → name `traefik-gateway`, namespace `traefik`).

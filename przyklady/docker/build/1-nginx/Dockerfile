@@ -1,5 +1,5 @@
 # Oficjalny obraz nginx z przypiętą wersją (nigdy :latest)
-FROM nginx:1.29
+FROM nginx:1.30
 
 # Narzędzia do zaglądania do kontenera (docker exec -it ... bash)
 # Jedna instrukcja RUN = jedna warstwa; czyścimy listy apt w tej samej warstwie

@@ -33,11 +33,11 @@ docker rm -f tmp
 System plików tylko do odczytu sprawia, że atakujący nic nie dopisze. Aplikacja wciąż musi jednak gdzieś zapisać PID, cache i pliki tymczasowe.
 
 ```bash
-docker run --rm -p 8080:80 --read-only nginx:1.29
+docker run --rm -p 8080:80 --read-only nginx:1.30
 # nginx pada: nie może utworzyć /var/cache/nginx/... ani /run/nginx.pid
 
 docker run --rm -p 8080:80 --read-only \
-  --tmpfs /var/cache/nginx --tmpfs /run --tmpfs /tmp nginx:1.29
+  --tmpfs /var/cache/nginx --tmpfs /run --tmpfs /tmp nginx:1.30
 # działa: curl localhost:8080 -> 200
 ```
 

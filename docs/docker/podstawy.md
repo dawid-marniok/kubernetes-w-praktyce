@@ -29,7 +29,7 @@ docker system df               # ile miejsca zajmują obrazy, kontenery, wolumen
 ## Kontenery
 
 ```bash
-docker run -d --name web -p 8080:80 nginx:1.29        # w tle, port hosta 8080 → 80 w kontenerze
+docker run -d --name web -p 8080:80 nginx:1.30        # w tle, port hosta 8080 → 80 w kontenerze
 docker run -it --rm ubuntu:24.04 bash                  # interaktywnie, usuń po wyjściu
 docker run -d --name db -e POSTGRES_PASSWORD=changeme-db postgres:18
 docker run -d --name db --env-file db.env postgres:18  # zmienne z pliku
@@ -75,17 +75,17 @@ Stany kontenera: `Created` (nie wystartował, np. zajęty port) → `Running` �
 ## Obrazy
 
 ```bash
-docker pull nginx:1.29
+docker pull nginx:1.30
 docker images                          # lista lokalnych obrazów
-docker history nginx:1.29              # warstwy i ich rozmiar
+docker history nginx:1.30              # warstwy i ich rozmiar
 docker tag node-app:1.0.0 <REJESTR>/node-app:1.0.0
 docker login <rejestr>                 # Docker Hub: docker login
 docker push <REJESTR>/node-app:1.0.0
-docker rmi nginx:1.29                  # usuń obraz (nie da się, gdy używa go jakiś kontener)
+docker rmi nginx:1.30                  # usuń obraz (nie da się, gdy używa go jakiś kontener)
 docker image prune                     # usuń obrazy bez tagu (dangling)
 ```
 
-Zawsze tag z wersją (`nginx:1.29`, `node:22-alpine`), nigdy `latest`: `latest` to tylko nazwa, nie znaczy „najnowszy” i nie da się do niego wrócić przy rollbacku.
+Zawsze tag z wersją (`nginx:1.30`, `node:22-alpine`), nigdy `latest`: `latest` to tylko nazwa, nie znaczy „najnowszy” i nie da się do niego wrócić przy rollbacku.
 
 ## Dockerfile
 
@@ -132,7 +132,7 @@ Zasady:
 
 ```bash
 docker network create app-net
-docker run -d --name api --network app-net nginx:1.29
+docker run -d --name api --network app-net nginx:1.30
 docker run --rm --network app-net busybox:1.37 wget -qO- http://api   # po nazwie
 docker network connect app-net web      # dołącz działający kontener
 docker network ls
@@ -150,8 +150,8 @@ docker network rm app-net
 ```bash
 docker volume create dane
 docker run -d --name db -v dane:/var/lib/postgresql --env-file db.env postgres:18
-docker run -d -p 8080:80 -v ./strona:/usr/share/nginx/html:ro nginx:1.29   # bind mount
-docker run -d --tmpfs /tmp nginx:1.29                                         # w pamięci
+docker run -d -p 8080:80 -v ./strona:/usr/share/nginx/html:ro nginx:1.30   # bind mount
+docker run -d --tmpfs /tmp nginx:1.30                                         # w pamięci
 docker volume ls
 docker volume inspect dane
 docker volume rm dane
@@ -178,7 +178,7 @@ docker run --rm -v dane:/dane -v ./backup:/backup busybox:1.37 tar czf /backup/d
 
 ```bash
 docker logs web --tail 50 --since 10m -t
-docker run -d --log-opt max-size=10m --log-opt max-file=3 nginx:1.29   # rotacja
+docker run -d --log-opt max-size=10m --log-opt max-file=3 nginx:1.30   # rotacja
 docker inspect -f '{{.LogPath}}' web                                    # plik logów na hoście
 ```
 
@@ -190,10 +190,10 @@ Aplikacja pisze na stdout i stderr, nie do pliku w kontenerze. Bez `max-size` lo
 docker run -d --name web -p 8080:8080 \
   --user 101 --read-only --tmpfs /tmp \
   --cap-drop ALL --security-opt no-new-privileges \
-  nginxinc/nginx-unprivileged:1.29
+  nginxinc/nginx-unprivileged:1.30
 docker exec web id                         # uid inny niż 0?
-trivy image --severity HIGH,CRITICAL nginx:1.29
-docker scout quickview nginx:1.29
+trivy image --severity HIGH,CRITICAL nginx:1.30
+docker scout quickview nginx:1.30
 ```
 
 - Mały obraz bazowy (`-alpine`, `-slim`, distroless) = mniej podatności.

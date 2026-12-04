@@ -9,7 +9,7 @@ Nie musisz instalować wszystkiego od razu. Przed szkoleniem wystarczy Docker i 
 | dzień 1, lab04, opcjonalnie | Trivy | lokalny skan obrazu; bez niego skan zrobi ECR | lab04, sekcja o skanowaniu |
 | **dzień 2, rano** | kubectl, potem `aws login` i `aws eks update-kubeconfig` (nazwa klastra rano na czacie) | wszystkie laby dni 2–5 na wspólnym klastrze | punkty 4–5, karta dostępowa punkt 5 |
 | dzień 2, opcjonalnie | k9s, Headlamp albo rozszerzenie VS Code | podgląd klastra w oknie | punkt 6 |
-| dzień 3, po zajęciach, opcjonalnie | kind ≥ 0.33 i lokalny klaster `szkolenie` (ok. 3 GB RAM, 5 GB dysku) | taint, `cordon`, `drain`, PDB i etykiety węzłów krok po kroku: [`przyklady/k8s/15-affinity-taints/kind-taint-pdb-drain/`](../przyklady/k8s/15-affinity-taints/kind-taint-pdb-drain/); na wspólnym klastrze węzłów nie zmieniasz | [`kind.md`](kind.md) |
+| dzień 3, po zajęciach, opcjonalnie | kind ≥ 0.33 i lokalny klaster `szkolenie` (ok. 3 GB RAM, 5 GB dysku) | taint, `cordon`, `drain`, PDB i etykiety węzłów krok po kroku: ćwiczenie `kind-taint-pdb-drain` w `przyklady/` (temat affinity i taints, dochodzi w dniu 3); na wspólnym klastrze węzłów nie zmieniasz | [`kind.md`](kind.md) |
 | dzień 3, lab11 na kind, opcjonalnie | metrics-server na kind | `kubectl top` i HPA lokalnie | [`kind.md`](kind.md), punkt 3 |
 | **dzień 4, przed lab14** | Trivy i Kubescape, potem `trivy image --download-db-only` (kilkaset MB) | skanowanie obrazów i manifestów | lab14, sekcja „Zanim zaczniesz” |
 | dzień 4, zadania „na kind” | ten sam klaster kind z dnia 3 | RBAC klastrowy, NetworkPolicy między namespace'ami, CRD | [`kind.md`](kind.md) |
@@ -19,7 +19,13 @@ Nie musisz instalować wszystkiego od razu. Przed szkoleniem wystarczy Docker i 
 
 Pogrubione wiersze są obowiązkowe, reszta to dodatki.
 
-Windows: Docker Desktop z backendem WSL2. Komendy z labów uruchamiaj w terminalu **WSL (Ubuntu) albo Git Bash**: laby używają `grep`, `head`, `wc`, `time`, `2>/dev/null`, których PowerShell nie ma.
+Windows: Docker Desktop z backendem WSL2. Komendy z labów uruchamiaj w **Git Bash** (instaluje się razem z Gitem: `winget install -e --id Git.Git`). Laby używają `grep`, `head`, `wc`, `time`, `2>/dev/null`, których PowerShell nie ma. Raz, przed dniem 1, wpisz w Git Bash:
+
+```bash
+echo 'export MSYS_NO_PATHCONV=1' >> ~/.bashrc    # potem zamknij i otwórz Git Bash
+```
+
+Bez tego Git Bash zamienia argumenty zaczynające się od `/` (np. `--tmpfs /cache`, `ls /dane` w kontenerze) na ścieżki Windows i komendy z labów dają dziwne błędy. `bash setup/sprawdz-dzien-1.sh` sprawdza to ustawienie.
 
 ---
 
@@ -44,7 +50,7 @@ docker run --rm hello-world    # „Hello from Docker!”
 ### 2. git i repo
 
 ```bash
-git --version                  # brak? macOS: xcode-select --install · Windows/WSL: sudo apt install git
+git --version                  # brak? macOS: xcode-select --install · Windows: winget install -e --id Git.Git (z Git Bash) · Linux: sudo apt install git
 git clone https://github.com/dawid-marniok/kubernetes-w-praktyce.git
 cd kubernetes-w-praktyce
 ```

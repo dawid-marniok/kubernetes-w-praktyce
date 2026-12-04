@@ -1,0 +1,120 @@
+# Dashboard Grafany „Kantyna: aplikacja” (sidecar Grafany wczytuje ConfigMapy z etykietą grafana_dashboard=1
+# ze wszystkich namespace'ów). Generowany; zmiany najprościej w Grafanie → Export → wkleić tutaj.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kantyna-dashboard
+  namespace: kantyna
+  labels:
+    grafana_dashboard: '1'
+data:
+  kantyna.json: "{\n \"uid\": \"kantyna\",\n \"title\": \"Kantyna: aplikacja\",\n \"tags\": [\n  \"kantyna\",\n  \"szkolenie\"\n ],\n \"timezone\": \"browser\",\n \"schemaVersion\": 39,\n \"version\": 1,\n\
+    \ \"refresh\": \"10s\",\n \"time\": {\n  \"from\": \"now-30m\",\n  \"to\": \"now\"\n },\n \"panels\": [\n  {\n   \"id\": 1,\n   \"type\": \"row\",\n   \"title\": \"Ruch i błędy (RED)\",\n   \"collapsed\"\
+    : false,\n   \"gridPos\": {\n    \"x\": 0,\n    \"y\": 0,\n    \"w\": 24,\n    \"h\": 1\n   },\n   \"panels\": []\n  },\n  {\n   \"id\": 2,\n   \"type\": \"stat\",\n   \"title\": \"Żądania /s\",\n \
+    \  \"datasource\": {\n    \"type\": \"prometheus\",\n    \"uid\": \"prometheus\"\n   },\n   \"gridPos\": {\n    \"x\": 0,\n    \"y\": 1,\n    \"w\": 4,\n    \"h\": 4\n   },\n   \"targets\": [\n    {\n\
+    \     \"datasource\": {\n      \"type\": \"prometheus\",\n      \"uid\": \"prometheus\"\n     },\n     \"expr\": \"sum(rate(http_requests_total{namespace=\\\"kantyna\\\", app=\\\"orders-api\\\"}[1m]))\"\
+    ,\n     \"legendFormat\": \"\",\n     \"refId\": \"V\",\n     \"instant\": true,\n     \"range\": false\n    }\n   ],\n   \"fieldConfig\": {\n    \"defaults\": {\n     \"unit\": \"reqps\"\n    },\n\
+    \    \"overrides\": []\n   },\n   \"options\": {\n    \"reduceOptions\": {\n     \"calcs\": [\n      \"lastNotNull\"\n     ]\n    },\n    \"colorMode\": \"background\",\n    \"graphMode\": \"area\"\n\
+    \   }\n  },\n  {\n   \"id\": 3,\n   \"type\": \"stat\",\n   \"title\": \"Błędy 5xx\",\n   \"datasource\": {\n    \"type\": \"prometheus\",\n    \"uid\": \"prometheus\"\n   },\n   \"gridPos\": {\n  \
+    \  \"x\": 4,\n    \"y\": 1,\n    \"w\": 4,\n    \"h\": 4\n   },\n   \"targets\": [\n    {\n     \"datasource\": {\n      \"type\": \"prometheus\",\n      \"uid\": \"prometheus\"\n     },\n     \"expr\"\
+    : \"sum(rate(http_requests_total{namespace=\\\"kantyna\\\", app=\\\"orders-api\\\", status=~\\\"5..\\\"}[1m])) / clamp_min(sum(rate(http_requests_total{namespace=\\\"kantyna\\\", app=\\\"orders-api\\\
+    \"}[1m])), 0.001)\",\n     \"legendFormat\": \"\",\n     \"refId\": \"A\",\n     \"instant\": true,\n     \"range\": false\n    }\n   ],\n   \"fieldConfig\": {\n    \"defaults\": {\n     \"unit\": \"\
+    percentunit\",\n     \"thresholds\": {\n      \"mode\": \"absolute\",\n      \"steps\": [\n       {\n        \"color\": \"green\",\n        \"value\": null\n       },\n       {\n        \"color\": \"\
+    orange\",\n        \"value\": 0.01\n       },\n       {\n        \"color\": \"red\",\n        \"value\": 0.05\n       }\n      ]\n     }\n    },\n    \"overrides\": []\n   },\n   \"options\": {\n  \
+    \  \"reduceOptions\": {\n     \"calcs\": [\n      \"lastNotNull\"\n     ]\n    },\n    \"colorMode\": \"background\",\n    \"graphMode\": \"area\"\n   }\n  },\n  {\n   \"id\": 4,\n   \"type\": \"stat\"\
+    ,\n   \"title\": \"p95 orders-api\",\n   \"datasource\": {\n    \"type\": \"prometheus\",\n    \"uid\": \"prometheus\"\n   },\n   \"gridPos\": {\n    \"x\": 8,\n    \"y\": 1,\n    \"w\": 4,\n    \"\
+    h\": 4\n   },\n   \"targets\": [\n    {\n     \"datasource\": {\n      \"type\": \"prometheus\",\n      \"uid\": \"prometheus\"\n     },\n     \"expr\": \"histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{namespace=\\\
+    \"kantyna\\\", app=\\\"orders-api\\\"}[2m])))\",\n     \"legendFormat\": \"\",\n     \"refId\": \"V\",\n     \"instant\": true,\n     \"range\": false\n    }\n   ],\n   \"fieldConfig\": {\n    \"defaults\"\
+    : {\n     \"unit\": \"s\",\n     \"thresholds\": {\n      \"mode\": \"absolute\",\n      \"steps\": [\n       {\n        \"color\": \"green\",\n        \"value\": null\n       },\n       {\n       \
+    \ \"color\": \"orange\",\n        \"value\": 0.5\n       },\n       {\n        \"color\": \"red\",\n        \"value\": 1\n       }\n      ]\n     }\n    },\n    \"overrides\": []\n   },\n   \"options\"\
+    : {\n    \"reduceOptions\": {\n     \"calcs\": [\n      \"lastNotNull\"\n     ]\n    },\n    \"colorMode\": \"background\",\n    \"graphMode\": \"area\"\n   }\n  },\n  {\n   \"id\": 5,\n   \"type\"\
+    : \"stat\",\n   \"title\": \"Zamówienia /min\",\n   \"datasource\": {\n    \"type\": \"prometheus\",\n    \"uid\": \"prometheus\"\n   },\n   \"gridPos\": {\n    \"x\": 12,\n    \"y\": 1,\n    \"w\"\
+    : 4,\n    \"h\": 4\n   },\n   \"targets\": [\n    {\n     \"datasource\": {\n      \"type\": \"prometheus\",\n      \"uid\": \"prometheus\"\n     },\n     \"expr\": \"sum(rate(orders_created_total{namespace=\\\
+    \"kantyna\\\"}[2m])) * 60\",\n     \"legendFormat\": \"\",\n     \"refId\": \"J\",\n     \"instant\": true,\n     \"range\": false\n    }\n   ],\n   \"fieldConfig\": {\n    \"defaults\": {\n     \"\
+    unit\": \"short\"\n    },\n    \"overrides\": []\n   },\n   \"options\": {\n    \"reduceOptions\": {\n     \"calcs\": [\n      \"lastNotNull\"\n     ]\n    },\n    \"colorMode\": \"background\",\n \
+    \   \"graphMode\": \"area\"\n   }\n  },\n  {\n   \"id\": 6,\n   \"type\": \"stat\",\n   \"title\": \"Odrzucone płatności /min\",\n   \"datasource\": {\n    \"type\": \"prometheus\",\n    \"uid\": \"\
+    prometheus\"\n   },\n   \"gridPos\": {\n    \"x\": 16,\n    \"y\": 1,\n    \"w\": 4,\n    \"h\": 4\n   },\n   \"targets\": [\n    {\n     \"datasource\": {\n      \"type\": \"prometheus\",\n      \"\
+    uid\": \"prometheus\"\n     },\n     \"expr\": \"sum(rate(payments_failed_total{namespace=\\\"kantyna\\\"}[2m])) * 60\",\n     \"legendFormat\": \"\",\n     \"refId\": \"K\",\n     \"instant\": true,\n\
+    \     \"range\": false\n    }\n   ],\n   \"fieldConfig\": {\n    \"defaults\": {\n     \"unit\": \"short\"\n    },\n    \"overrides\": []\n   },\n   \"options\": {\n    \"reduceOptions\": {\n     \"\
+    calcs\": [\n      \"lastNotNull\"\n     ]\n    },\n    \"colorMode\": \"background\",\n    \"graphMode\": \"area\"\n   }\n  },\n  {\n   \"id\": 7,\n   \"type\": \"stat\",\n   \"title\": \"Kolejka SQS\"\
+    ,\n   \"datasource\": {\n    \"type\": \"prometheus\",\n    \"uid\": \"prometheus\"\n   },\n   \"gridPos\": {\n    \"x\": 20,\n    \"y\": 1,\n    \"w\": 4,\n    \"h\": 4\n   },\n   \"targets\": [\n\
+    \    {\n     \"datasource\": {\n      \"type\": \"prometheus\",\n      \"uid\": \"prometheus\"\n     },\n     \"expr\": \"max(worker_queue_visible_messages{namespace=\\\"kantyna\\\"})\",\n     \"legendFormat\"\
+    : \"\",\n     \"refId\": \"D\",\n     \"instant\": true,\n     \"range\": false\n    }\n   ],\n   \"fieldConfig\": {\n    \"defaults\": {\n     \"unit\": \"short\"\n    },\n    \"overrides\": []\n \
+    \  },\n   \"options\": {\n    \"reduceOptions\": {\n     \"calcs\": [\n      \"lastNotNull\"\n     ]\n    },\n    \"colorMode\": \"background\",\n    \"graphMode\": \"area\"\n   }\n  },\n  {\n   \"\
+    id\": 8,\n   \"type\": \"timeseries\",\n   \"title\": \"Żądania /s wg endpointu\",\n   \"datasource\": {\n    \"type\": \"prometheus\",\n    \"uid\": \"prometheus\"\n   },\n   \"gridPos\": {\n    \"\
+    x\": 0,\n    \"y\": 5,\n    \"w\": 8,\n    \"h\": 8\n   },\n   \"targets\": [\n    {\n     \"datasource\": {\n      \"type\": \"prometheus\",\n      \"uid\": \"prometheus\"\n     },\n     \"expr\":\
+    \ \"sum by (route) (rate(http_requests_total{namespace=\\\"kantyna\\\", app=\\\"orders-api\\\", route!~\\\"/metrics|/healthz|/readyz\\\"}[1m]))\",\n     \"legendFormat\": \"{{route}}\",\n     \"refId\"\
+    : \"R\",\n     \"instant\": false,\n     \"range\": true\n    }\n   ],\n   \"fieldConfig\": {\n    \"defaults\": {\n     \"unit\": \"reqps\"\n    },\n    \"overrides\": []\n   },\n   \"options\": {\n\
+    \    \"legend\": {\n     \"displayMode\": \"list\",\n     \"placement\": \"bottom\"\n    },\n    \"tooltip\": {\n     \"mode\": \"multi\"\n    }\n   }\n  },\n  {\n   \"id\": 9,\n   \"type\": \"timeseries\"\
+    ,\n   \"title\": \"Odpowiedzi wg statusu\",\n   \"datasource\": {\n    \"type\": \"prometheus\",\n    \"uid\": \"prometheus\"\n   },\n   \"gridPos\": {\n    \"x\": 8,\n    \"y\": 5,\n    \"w\": 8,\n\
+    \    \"h\": 8\n   },\n   \"targets\": [\n    {\n     \"datasource\": {\n      \"type\": \"prometheus\",\n      \"uid\": \"prometheus\"\n     },\n     \"expr\": \"sum by (status) (rate(http_requests_total{namespace=\\\
+    \"kantyna\\\", app=\\\"orders-api\\\"}[1m]))\",\n     \"legendFormat\": \"{{status}}\",\n     \"refId\": \"I\",\n     \"instant\": false,\n     \"range\": true\n    }\n   ],\n   \"fieldConfig\": {\n\
+    \    \"defaults\": {\n     \"unit\": \"reqps\"\n    },\n    \"overrides\": []\n   },\n   \"options\": {\n    \"legend\": {\n     \"displayMode\": \"list\",\n     \"placement\": \"bottom\"\n    },\n\
+    \    \"tooltip\": {\n     \"mode\": \"multi\"\n    }\n   }\n  },\n  {\n   \"id\": 10,\n   \"type\": \"timeseries\",\n   \"title\": \"Latencja p95 wg endpointu\",\n   \"datasource\": {\n    \"type\"\
+    : \"prometheus\",\n    \"uid\": \"prometheus\"\n   },\n   \"gridPos\": {\n    \"x\": 16,\n    \"y\": 5,\n    \"w\": 8,\n    \"h\": 8\n   },\n   \"targets\": [\n    {\n     \"datasource\": {\n      \"\
+    type\": \"prometheus\",\n      \"uid\": \"prometheus\"\n     },\n     \"expr\": \"histogram_quantile(0.95, sum by (le, route) (rate(http_request_duration_seconds_bucket{namespace=\\\"kantyna\\\", app=\\\
+    \"orders-api\\\", route!~\\\"/metrics|/healthz|/readyz\\\"}[2m])))\",\n     \"legendFormat\": \"{{route}}\",\n     \"refId\": \"M\",\n     \"instant\": false,\n     \"range\": true\n    }\n   ],\n \
+    \  \"fieldConfig\": {\n    \"defaults\": {\n     \"unit\": \"s\"\n    },\n    \"overrides\": []\n   },\n   \"options\": {\n    \"legend\": {\n     \"displayMode\": \"list\",\n     \"placement\": \"\
+    bottom\"\n    },\n    \"tooltip\": {\n     \"mode\": \"multi\"\n    }\n   },\n   \"description\": \"Kropki (exemplary) prowadzą do trace'a w Tempo, jeśli aplikacja je wystawia.\"\n  },\n  {\n   \"id\"\
+    : 11,\n   \"type\": \"row\",\n   \"title\": \"Zależności: płatności, kolejka, baza\",\n   \"collapsed\": false,\n   \"gridPos\": {\n    \"x\": 0,\n    \"y\": 13,\n    \"w\": 24,\n    \"h\": 1\n   },\n\
+    \   \"panels\": []\n  },\n  {\n   \"id\": 12,\n   \"type\": \"timeseries\",\n   \"title\": \"Płatności: wynik /s\",\n   \"datasource\": {\n    \"type\": \"prometheus\",\n    \"uid\": \"prometheus\"\n\
+    \   },\n   \"gridPos\": {\n    \"x\": 0,\n    \"y\": 14,\n    \"w\": 6,\n    \"h\": 8\n   },\n   \"targets\": [\n    {\n     \"datasource\": {\n      \"type\": \"prometheus\",\n      \"uid\": \"prometheus\"\
+    \n     },\n     \"expr\": \"sum by (status) (rate(payments_requests_total{namespace=\\\"kantyna\\\"}[1m]))\",\n     \"legendFormat\": \"{{status}}\",\n     \"refId\": \"U\",\n     \"instant\": false,\n\
+    \     \"range\": true\n    }\n   ],\n   \"fieldConfig\": {\n    \"defaults\": {\n     \"unit\": \"reqps\"\n    },\n    \"overrides\": []\n   },\n   \"options\": {\n    \"legend\": {\n     \"displayMode\"\
+    : \"list\",\n     \"placement\": \"bottom\"\n    },\n    \"tooltip\": {\n     \"mode\": \"multi\"\n    }\n   }\n  },\n  {\n   \"id\": 13,\n   \"type\": \"timeseries\",\n   \"title\": \"Płatności: p95\"\
+    ,\n   \"datasource\": {\n    \"type\": \"prometheus\",\n    \"uid\": \"prometheus\"\n   },\n   \"gridPos\": {\n    \"x\": 6,\n    \"y\": 14,\n    \"w\": 6,\n    \"h\": 8\n   },\n   \"targets\": [\n\
+    \    {\n     \"datasource\": {\n      \"type\": \"prometheus\",\n      \"uid\": \"prometheus\"\n     },\n     \"expr\": \"histogram_quantile(0.95, sum by (le) (rate(payments_duration_seconds_bucket{namespace=\\\
+    \"kantyna\\\"}[2m])))\",\n     \"legendFormat\": \"p95\",\n     \"refId\": \"Z\",\n     \"instant\": false,\n     \"range\": true\n    }\n   ],\n   \"fieldConfig\": {\n    \"defaults\": {\n     \"unit\"\
+    : \"s\"\n    },\n    \"overrides\": []\n   },\n   \"options\": {\n    \"legend\": {\n     \"displayMode\": \"list\",\n     \"placement\": \"bottom\"\n    },\n    \"tooltip\": {\n     \"mode\": \"multi\"\
+    \n    }\n   }\n  },\n  {\n   \"id\": 14,\n   \"type\": \"timeseries\",\n   \"title\": \"Worker: wiadomości /s i kolejka\",\n   \"datasource\": {\n    \"type\": \"prometheus\",\n    \"uid\": \"prometheus\"\
+    \n   },\n   \"gridPos\": {\n    \"x\": 12,\n    \"y\": 14,\n    \"w\": 6,\n    \"h\": 8\n   },\n   \"targets\": [\n    {\n     \"datasource\": {\n      \"type\": \"prometheus\",\n      \"uid\": \"prometheus\"\
+    \n     },\n     \"expr\": \"sum by (result) (rate(worker_messages_processed_total{namespace=\\\"kantyna\\\"}[1m]))\",\n     \"legendFormat\": \"{{result}}\",\n     \"refId\": \"C\",\n     \"instant\"\
+    : false,\n     \"range\": true\n    },\n    {\n     \"datasource\": {\n      \"type\": \"prometheus\",\n      \"uid\": \"prometheus\"\n     },\n     \"expr\": \"max(worker_queue_visible_messages{namespace=\\\
+    \"kantyna\\\"})\",\n     \"legendFormat\": \"w kolejce\",\n     \"refId\": \"D\",\n     \"instant\": false,\n     \"range\": true\n    }\n   ],\n   \"fieldConfig\": {\n    \"defaults\": {},\n    \"\
+    overrides\": []\n   },\n   \"options\": {\n    \"legend\": {\n     \"displayMode\": \"list\",\n     \"placement\": \"bottom\"\n    },\n    \"tooltip\": {\n     \"mode\": \"multi\"\n    }\n   }\n  },\n\
+    \  {\n   \"id\": 15,\n   \"type\": \"timeseries\",\n   \"title\": \"Pula połączeń do bazy (orders-api)\",\n   \"datasource\": {\n    \"type\": \"prometheus\",\n    \"uid\": \"prometheus\"\n   },\n \
+    \  \"gridPos\": {\n    \"x\": 18,\n    \"y\": 14,\n    \"w\": 6,\n    \"h\": 8\n   },\n   \"targets\": [\n    {\n     \"datasource\": {\n      \"type\": \"prometheus\",\n      \"uid\": \"prometheus\"\
+    \n     },\n     \"expr\": \"sum(db_pool_connections_in_use{namespace=\\\"kantyna\\\"})\",\n     \"legendFormat\": \"w użyciu\",\n     \"refId\": \"A\",\n     \"instant\": false,\n     \"range\": true\n\
+    \    },\n    {\n     \"datasource\": {\n      \"type\": \"prometheus\",\n      \"uid\": \"prometheus\"\n     },\n     \"expr\": \"sum(db_pool_size{namespace=\\\"kantyna\\\"})\",\n     \"legendFormat\"\
+    : \"rozmiar puli\",\n     \"refId\": \"M\",\n     \"instant\": false,\n     \"range\": true\n    }\n   ],\n   \"fieldConfig\": {\n    \"defaults\": {},\n    \"overrides\": []\n   },\n   \"options\"\
+    : {\n    \"legend\": {\n     \"displayMode\": \"list\",\n     \"placement\": \"bottom\"\n    },\n    \"tooltip\": {\n     \"mode\": \"multi\"\n    }\n   }\n  },\n  {\n   \"id\": 16,\n   \"type\": \"\
+    timeseries\",\n   \"title\": \"Postgres: aktywne połączenia\",\n   \"datasource\": {\n    \"type\": \"prometheus\",\n    \"uid\": \"prometheus\"\n   },\n   \"gridPos\": {\n    \"x\": 0,\n    \"y\":\
+    \ 22,\n    \"w\": 8,\n    \"h\": 7\n   },\n   \"targets\": [\n    {\n     \"datasource\": {\n      \"type\": \"prometheus\",\n      \"uid\": \"prometheus\"\n     },\n     \"expr\": \"sum by (state)\
+    \ (pg_stat_activity_count{namespace=\\\"kantyna\\\", datname=\\\"kantyna\\\"})\",\n     \"legendFormat\": \"{{state}}\",\n     \"refId\": \"B\",\n     \"instant\": false,\n     \"range\": true\n   \
+    \ }\n   ],\n   \"fieldConfig\": {\n    \"defaults\": {},\n    \"overrides\": []\n   },\n   \"options\": {\n    \"legend\": {\n     \"displayMode\": \"list\",\n     \"placement\": \"bottom\"\n    },\n\
+    \    \"tooltip\": {\n     \"mode\": \"multi\"\n    }\n   }\n  },\n  {\n   \"id\": 17,\n   \"type\": \"timeseries\",\n   \"title\": \"Postgres: transakcje /s\",\n   \"datasource\": {\n    \"type\": \"\
+    prometheus\",\n    \"uid\": \"prometheus\"\n   },\n   \"gridPos\": {\n    \"x\": 8,\n    \"y\": 22,\n    \"w\": 8,\n    \"h\": 7\n   },\n   \"targets\": [\n    {\n     \"datasource\": {\n      \"type\"\
+    : \"prometheus\",\n      \"uid\": \"prometheus\"\n     },\n     \"expr\": \"sum(rate(pg_stat_database_xact_commit{namespace=\\\"kantyna\\\", datname=\\\"kantyna\\\"}[1m]))\",\n     \"legendFormat\"\
+    : \"commit\",\n     \"refId\": \"F\",\n     \"instant\": false,\n     \"range\": true\n    },\n    {\n     \"datasource\": {\n      \"type\": \"prometheus\",\n      \"uid\": \"prometheus\"\n     },\n\
+    \     \"expr\": \"sum(rate(pg_stat_database_xact_rollback{namespace=\\\"kantyna\\\", datname=\\\"kantyna\\\"}[1m]))\",\n     \"legendFormat\": \"rollback\",\n     \"refId\": \"H\",\n     \"instant\"\
+    : false,\n     \"range\": true\n    }\n   ],\n   \"fieldConfig\": {\n    \"defaults\": {},\n    \"overrides\": []\n   },\n   \"options\": {\n    \"legend\": {\n     \"displayMode\": \"list\",\n    \
+    \ \"placement\": \"bottom\"\n    },\n    \"tooltip\": {\n     \"mode\": \"multi\"\n    }\n   }\n  },\n  {\n   \"id\": 18,\n   \"type\": \"timeseries\",\n   \"title\": \"Generator ruchu: cel req/s\"\
+    ,\n   \"datasource\": {\n    \"type\": \"prometheus\",\n    \"uid\": \"prometheus\"\n   },\n   \"gridPos\": {\n    \"x\": 16,\n    \"y\": 22,\n    \"w\": 8,\n    \"h\": 7\n   },\n   \"targets\": [\n\
+    \    {\n     \"datasource\": {\n      \"type\": \"prometheus\",\n      \"uid\": \"prometheus\"\n     },\n     \"expr\": \"max(loadgen_target_rps{namespace=\\\"kantyna\\\"})\",\n     \"legendFormat\"\
+    : \"cel\",\n     \"refId\": \"S\",\n     \"instant\": false,\n     \"range\": true\n    },\n    {\n     \"datasource\": {\n      \"type\": \"prometheus\",\n      \"uid\": \"prometheus\"\n     },\n \
+    \    \"expr\": \"sum(rate(loadgen_requests_total{namespace=\\\"kantyna\\\"}[1m]))\",\n     \"legendFormat\": \"wysłane\",\n     \"refId\": \"G\",\n     \"instant\": false,\n     \"range\": true\n  \
+    \  }\n   ],\n   \"fieldConfig\": {\n    \"defaults\": {\n     \"unit\": \"reqps\"\n    },\n    \"overrides\": []\n   },\n   \"options\": {\n    \"legend\": {\n     \"displayMode\": \"list\",\n     \"\
+    placement\": \"bottom\"\n    },\n    \"tooltip\": {\n     \"mode\": \"multi\"\n    }\n   }\n  },\n  {\n   \"id\": 19,\n   \"type\": \"row\",\n   \"title\": \"Zasoby podów\",\n   \"collapsed\": false,\n\
+    \   \"gridPos\": {\n    \"x\": 0,\n    \"y\": 29,\n    \"w\": 24,\n    \"h\": 1\n   },\n   \"panels\": []\n  },\n  {\n   \"id\": 20,\n   \"type\": \"timeseries\",\n   \"title\": \"CPU wg poda\",\n \
+    \  \"datasource\": {\n    \"type\": \"prometheus\",\n    \"uid\": \"prometheus\"\n   },\n   \"gridPos\": {\n    \"x\": 0,\n    \"y\": 30,\n    \"w\": 12,\n    \"h\": 8\n   },\n   \"targets\": [\n  \
+    \  {\n     \"datasource\": {\n      \"type\": \"prometheus\",\n      \"uid\": \"prometheus\"\n     },\n     \"expr\": \"sum by (pod) (rate(container_cpu_usage_seconds_total{namespace=\\\"kantyna\\\"\
+    , container!=\\\"\\\"}[2m]))\",\n     \"legendFormat\": \"{{pod}}\",\n     \"refId\": \"Q\",\n     \"instant\": false,\n     \"range\": true\n    }\n   ],\n   \"fieldConfig\": {\n    \"defaults\": {\n\
+    \     \"unit\": \"cores\"\n    },\n    \"overrides\": []\n   },\n   \"options\": {\n    \"legend\": {\n     \"displayMode\": \"list\",\n     \"placement\": \"bottom\"\n    },\n    \"tooltip\": {\n \
+    \    \"mode\": \"multi\"\n    }\n   }\n  },\n  {\n   \"id\": 21,\n   \"type\": \"timeseries\",\n   \"title\": \"Pamięć wg poda\",\n   \"datasource\": {\n    \"type\": \"prometheus\",\n    \"uid\": \"\
+    prometheus\"\n   },\n   \"gridPos\": {\n    \"x\": 12,\n    \"y\": 30,\n    \"w\": 12,\n    \"h\": 8\n   },\n   \"targets\": [\n    {\n     \"datasource\": {\n      \"type\": \"prometheus\",\n     \
+    \ \"uid\": \"prometheus\"\n     },\n     \"expr\": \"sum by (pod) (container_memory_working_set_bytes{namespace=\\\"kantyna\\\", container!=\\\"\\\"})\",\n     \"legendFormat\": \"{{pod}}\",\n     \"\
+    refId\": \"H\",\n     \"instant\": false,\n     \"range\": true\n    }\n   ],\n   \"fieldConfig\": {\n    \"defaults\": {\n     \"unit\": \"bytes\"\n    },\n    \"overrides\": []\n   },\n   \"options\"\
+    : {\n    \"legend\": {\n     \"displayMode\": \"list\",\n     \"placement\": \"bottom\"\n    },\n    \"tooltip\": {\n     \"mode\": \"multi\"\n    }\n   }\n  },\n  {\n   \"id\": 22,\n   \"type\": \"\
+    row\",\n   \"title\": \"Logi i trace'y\",\n   \"collapsed\": false,\n   \"gridPos\": {\n    \"x\": 0,\n    \"y\": 38,\n    \"w\": 24,\n    \"h\": 1\n   },\n   \"panels\": []\n  },\n  {\n   \"id\": 23,\n\
+    \   \"type\": \"logs\",\n   \"title\": \"Logi WARN/ERROR (kliknij trace_id → Tempo)\",\n   \"datasource\": {\n    \"type\": \"loki\",\n    \"uid\": \"loki\"\n   },\n   \"gridPos\": {\n    \"x\": 0,\n\
+    \    \"y\": 39,\n    \"w\": 12,\n    \"h\": 10\n   },\n   \"targets\": [\n    {\n     \"datasource\": {\n      \"type\": \"loki\",\n      \"uid\": \"loki\"\n     },\n     \"refId\": \"A\",\n     \"\
+    expr\": \"{namespace=\\\"kantyna\\\", level=~\\\"WARN|WARNING|ERROR\\\"}\"\n    }\n   ],\n   \"fieldConfig\": {\n    \"defaults\": {},\n    \"overrides\": []\n   },\n   \"options\": {\n    \"showTime\"\
+    : true,\n    \"wrapLogMessage\": true,\n    \"sortOrder\": \"Descending\",\n    \"enableLogDetails\": true\n   }\n  },\n  {\n   \"id\": 24,\n   \"type\": \"table\",\n   \"title\": \"Trace'y z błędem\
+    \ (ostatnie)\",\n   \"datasource\": {\n    \"type\": \"tempo\",\n    \"uid\": \"tempo\"\n   },\n   \"gridPos\": {\n    \"x\": 12,\n    \"y\": 39,\n    \"w\": 12,\n    \"h\": 10\n   },\n   \"targets\"\
+    : [\n    {\n     \"datasource\": {\n      \"type\": \"tempo\",\n      \"uid\": \"tempo\"\n     },\n     \"refId\": \"A\",\n     \"queryType\": \"traceql\",\n     \"query\": \"{resource.service.name=~\\\
+    \"orders-api|payments|worker|web\\\" && status=error}\",\n     \"limit\": 20,\n     \"tableType\": \"traces\"\n    }\n   ],\n   \"fieldConfig\": {\n    \"defaults\": {},\n    \"overrides\": []\n   },\n\
+    \   \"options\": {}\n  },\n  {\n   \"id\": 25,\n   \"type\": \"nodeGraph\",\n   \"title\": \"Mapa usług (Tempo service graph)\",\n   \"datasource\": {\n    \"type\": \"tempo\",\n    \"uid\": \"tempo\"\
+    \n   },\n   \"gridPos\": {\n    \"x\": 0,\n    \"y\": 49,\n    \"w\": 24,\n    \"h\": 12\n   },\n   \"targets\": [\n    {\n     \"datasource\": {\n      \"type\": \"tempo\",\n      \"uid\": \"tempo\"\
+    \n     },\n     \"refId\": \"A\",\n     \"queryType\": \"serviceMap\",\n     \"serviceMapQuery\": \"{client=~\\\"loadgen|web|orders-api|payments|worker|user\\\"}\"\n    }\n   ],\n   \"fieldConfig\"\
+    : {\n    \"defaults\": {},\n    \"overrides\": []\n   },\n   \"options\": {}\n  }\n ],\n \"editable\": true,\n \"links\": [\n  {\n   \"title\": \"Explore: Tempo\",\n   \"type\": \"link\",\n   \"url\"\
+    : \"/explore\",\n   \"icon\": \"external link\"\n  }\n ]\n}"

@@ -14,7 +14,7 @@ Kroki „dla chętnych” robisz, jeśli skończysz wcześniej.
   cd labs/lab02-sieci-wolumeny
   ```
 - Narzędzia sieciowe bierzemy z małych obrazów: `busybox:1.37` (`ping`, `wget`, `nslookup`) i `nicolaka/netshoot:v0.14` (`ss`, `ip`, `dig`, `curl`). Nie trzeba niczego instalować w kontenerach.
-- Ścieżki do katalogów hosta podajemy względnie: `-v ./strona:/…`. Na Windows w PowerShellu, jeśli względna ścieżka nie zadziała, użyj `-v ${PWD}/strona:/…`; w Git Bash `-v "$(pwd)/strona":/…`.
+- Ścieżki do katalogów hosta podajemy względnie: `-v ./strona:/…`. Na Windows w Git Bash działa tak samo; komendy z `/cache`, `/backup`, `/dane` wymagają `MSYS_NO_PATHCONV=1` (`setup/README.md`).
 
 ---
 
@@ -36,7 +36,7 @@ Teraz własna sieć:
 
 ```bash
 docker network create app-net
-docker run -d --name web --network app-net nginx:1.29-alpine
+docker run -d --name web --network app-net nginx:1.30-alpine
 docker run --rm --network app-net busybox:1.37 ping -c 2 web
 docker run --rm --network app-net busybox:1.37 nslookup web
 docker run --rm --network app-net busybox:1.37 wget -qO- http://web
@@ -75,7 +75,7 @@ W lab01 plik przeżył kontener w **named volume**. Teraz dwa pozostałe sposoby
 **Bind mount: katalog z Twojego laptopa w kontenerze.**
 
 ```bash
-docker run -d --name strona -p 8080:80 -v ./strona:/usr/share/nginx/html:ro nginx:1.29-alpine
+docker run -d --name strona -p 8080:80 -v ./strona:/usr/share/nginx/html:ro nginx:1.30-alpine
 curl http://localhost:8080
 ```
 
@@ -219,7 +219,7 @@ Dlaczego przed `tar` zatrzymaliśmy bazę?
 `--network container:<nazwa>` uruchamia kontener we **wspólnej przestrzeni sieciowej** z innym. Widzisz wtedy jego interfejsy i porty, a do obrazu nie trzeba niczego instalować:
 
 ```bash
-docker run -d --name web --network app-net nginx:1.29-alpine
+docker run -d --name web --network app-net nginx:1.30-alpine
 docker run --rm --network container:web nicolaka/netshoot:v0.14 ss -tln
 docker run --rm --network container:web --pid container:web nicolaka/netshoot:v0.14 ss -tlnp
 docker run --rm --network container:web nicolaka/netshoot:v0.14 ip -br addr
@@ -227,7 +227,7 @@ docker run --rm --network app-net nicolaka/netshoot:v0.14 dig +short web
 docker run --rm --network app-net nicolaka/netshoot:v0.14 curl -sI http://web
 ```
 
-✅ `ss -tln` pokazuje port 80 w stanie `LISTEN`, ale bez nazwy procesu. Dopiero z `--pid container:web` (wspólna przestrzeń procesów) widać `users:(("nginx",pid=1,…))`. `dig` zwraca adres IP `web`, a `curl -sI` nagłówek `Server: nginx/1.29…`.
+✅ `ss -tln` pokazuje port 80 w stanie `LISTEN`, ale bez nazwy procesu. Dopiero z `--pid container:web` (wspólna przestrzeń procesów) widać `users:(("nginx",pid=1,…))`. `dig` zwraca adres IP `web`, a `curl -sI` nagłówek `Server: nginx/1.30…`.
 
 ### D. Sieć z własną podsiecią i stałym adresem
 
@@ -245,7 +245,7 @@ docker network inspect -f '{{json .IPAM.Config}}' lab-subnet
 Na Linuksie z Docker Engine:
 
 ```bash
-docker run -d --name nginx-host --network host nginx:1.29-alpine
+docker run -d --name nginx-host --network host nginx:1.30-alpine
 curl http://localhost:80
 docker run --rm --network host nicolaka/netshoot:v0.14 ss -tlnp | grep ':80 '
 docker rm -f nginx-host

@@ -1,0 +1,47 @@
+# Kantyna na EKS k8s-sages, namespace "kantyna" (trener). Instalacja: ./deploy.sh (ten katalog).
+# Trace'y z każdej usługi (loadgen → web → orders-api → payments / Postgres / SQS → worker → S3)
+# idą OTLP gRPC prosto do Tempo; logi JSON z trace_id zbiera Alloy; metryki przez ServiceMonitory.
+global:
+  imageRegistry: <konto>.dkr.ecr.eu-central-1.amazonaws.com/trener   # <konto> podstawia deploy.sh
+  imageTag: "1.0.1"
+  environment: szkolenie
+  awsRegion: eu-central-1
+  # z infra/ (terraform output); nazwy wynikają z modułu kantyna-team, name = k8s-sages
+  queueUrl: https://sqs.eu-central-1.amazonaws.com/<konto>/kantyna-k8s-sages-orders
+  receiptsBucket: kantyna-k8s-sages-receipts-<konto>
+  otel:
+    exporterOtlpEndpoint: http://tempo.monitoring.svc:4317
+
+# Ruch syntetyczny przez nginx. Profil dobowy ze szczytem obiadowym 11:30–13:30;
+# na demo podkręcasz go flagą loadgen.multiplier w ConfigMapie kantyna-flags (bez restartu).
+loadgen:
+  enabled: true
+
+flags:
+  loadgen:
+    peak_rps: 12
+    multiplier: 1.0
+
+metrics:
+  serviceMonitor:
+    enabled: true
+    interval: 15s
+
+prometheusRule:
+  enabled: true
+  # na demo alert odpala po minucie, a nie po 5–10
+  for: 1m
+  runbookBaseUrl: https://github.com/aiops-szkolenie/kantyna/blob/main/runbooks
+
+postgres:
+  persistence:
+    storageClassName: gp3
+    size: 2Gi
+
+ingress:
+  enabled: true
+  className: traefik
+  host: kantyna.k8s.marniok.dev
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+  tls: true

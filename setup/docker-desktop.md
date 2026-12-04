@@ -24,13 +24,19 @@ Krótka wersja jest w [`README.md`](README.md); tu są szczegóły i problemy.
 3. Uruchom Docker Desktop i poczekaj, aż status w lewym dolnym rogu będzie zielony („Engine running”).
 4. Settings → Resources → WSL Integration: włącz integrację z dystrybucją Ubuntu, jeśli pracujesz w terminalu WSL.
 
-Komendy z labów działają w PowerShellu, w terminalu WSL i w Git Bash. Różnice:
+Komendy z labów uruchamiaj w **Git Bash** (instaluje się z Gitem: `winget install -e --id Git.Git`). Raz, przed dniem 1:
 
-| | PowerShell | Git Bash / WSL |
-|---|---|---|
-| bieżący katalog w `-v` | `-v ${PWD}/strona:/x` | `-v "$(pwd)/strona":/x` (albo `-v ./strona:/x`) |
-| `curl` | `curl.exe …` (samo `curl` to alias innej komendy) | `curl …` |
-| `docker run -it` | działa | Git Bash: `winpty docker run -it …` |
+```bash
+echo 'export MSYS_NO_PATHCONV=1' >> ~/.bashrc    # potem zamknij i otwórz Git Bash
+```
+
+Na co uważać w Git Bash:
+
+| | Git Bash |
+|---|---|
+| argumenty zaczynające się od `/` (`--tmpfs /cache`, `ls /dane`) | bez `MSYS_NO_PATHCONV=1` Git Bash zamienia je na ścieżki Windows (`C:/Program Files/Git/cache`) |
+| bieżący katalog w `-v` | `-v ./strona:/x` (względnie, jak w labach) |
+| `docker run -it` | jeśli pojawi się `the input device is not a TTY`: `winpty docker run -it …` |
 
 ### macOS
 
@@ -78,13 +84,13 @@ docker run --rm busybox:1.37 echo "działa"
 Na koniec pobierz obrazy z dnia 1, żeby na szkoleniu nie czekać na sieć (opcjonalnie, ok. 4 GB):
 
 ```bash
-for i in nginx:1.29 nginx:1.29-alpine ubuntu:24.04 gcr.io/distroless/static-debian12:nonroot postgres:18 redis:8.2-alpine busybox:1.37 nicolaka/netshoot:v0.14 node:22-alpine python:3.13-slim golang:1.25 alpine:3.22 mcr.microsoft.com/dotnet/sdk:10.0 mcr.microsoft.com/dotnet/aspnet:10.0 mongo:7.0 mongo-express:1.0.2-20-alpine3.19 nginxinc/nginx-unprivileged:1.29-alpine; do docker pull $i; done
+for i in nginx:1.30 nginx:1.30-alpine ubuntu:24.04 gcr.io/distroless/static-debian12:nonroot postgres:18 redis:8.2-alpine busybox:1.37 nicolaka/netshoot:v0.14 node:22-alpine python:3.13-slim golang:1.27 alpine:3.22 mcr.microsoft.com/dotnet/sdk:10.0 mcr.microsoft.com/dotnet/aspnet:10.0 mongo:7.0 mongo-express:1.0.2-20-alpine3.19 nginxinc/nginx-unprivileged:1.30-alpine; do docker pull $i; done
 ```
 
 PowerShell:
 
 ```powershell
-"nginx:1.29","nginx:1.29-alpine","ubuntu:24.04","gcr.io/distroless/static-debian12:nonroot","postgres:18","redis:8.2-alpine","busybox:1.37","nicolaka/netshoot:v0.14","node:22-alpine","python:3.13-slim","golang:1.25","alpine:3.22","mcr.microsoft.com/dotnet/sdk:10.0","mcr.microsoft.com/dotnet/aspnet:10.0","mongo:7.0","mongo-express:1.0.2-20-alpine3.19","nginxinc/nginx-unprivileged:1.29-alpine" | ForEach-Object { docker pull $_ }
+"nginx:1.30","nginx:1.30-alpine","ubuntu:24.04","gcr.io/distroless/static-debian12:nonroot","postgres:18","redis:8.2-alpine","busybox:1.37","nicolaka/netshoot:v0.14","node:22-alpine","python:3.13-slim","golang:1.27","alpine:3.22","mcr.microsoft.com/dotnet/sdk:10.0","mcr.microsoft.com/dotnet/aspnet:10.0","mongo:7.0","mongo-express:1.0.2-20-alpine3.19","nginxinc/nginx-unprivileged:1.30-alpine" | ForEach-Object { docker pull $_ }
 ```
 
 ## Proxy
@@ -98,7 +104,7 @@ Jeśli w firmie wychodzisz do internetu przez proxy:
 
 ## Licencja
 
-Docker Desktop jest bezpłatny do nauki, użytku prywatnego i w małych firmach. W większych firmach wymaga płatnej subskrypcji (Pro, Team albo Business). Próg na dziś: [UZUPEŁNIJ: sprawdzić na <https://www.docker.com/pricing/> — ostatnio: firmy poniżej 250 pracowników **i** poniżej 10 mln USD rocznego przychodu korzystają bezpłatnie].
+Docker Desktop jest bezpłatny do nauki, użytku prywatnego i w małych firmach. W większych firmach wymaga płatnej subskrypcji (Pro, Team albo Business). Bezpłatnie korzystają firmy, które mają mniej niż 250 pracowników **i** mniej niż 10 mln USD rocznego przychodu. Aktualne warunki: <https://www.docker.com/pricing/>. Jeśli Twoja firma jest większa, zapytaj swój dział IT o licencję przed szkoleniem.
 
 Jeśli Twoja firma nie ma subskrypcji, a przekracza próg, napisz do prowadzącego przed szkoleniem. Alternatywy, na których laby z dnia 1 działają: Docker Engine na Linuksie (bezpłatny), Rancher Desktop (z silnikiem `dockerd (moby)`), Podman Desktop (komendy `podman` zamiast `docker`, drobne różnice przy sieciach i Compose).
 

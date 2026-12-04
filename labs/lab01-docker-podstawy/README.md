@@ -13,8 +13,8 @@ Kroki „dla chętnych” robisz, jeśli skończysz wcześniej.
   ```bash
   cd labs/lab01-docker-podstawy
   ```
-- Windows: komendy działają w PowerShellu i w Git Bash. W PowerShellu zamiast `curl` pisz `curl.exe` albo otwórz adres w przeglądarce.
-- Wszystkie obrazy mają przypięty tag (`nginx:1.29`, `postgres:18`). Tag `latest` w labach nie występuje (wyjątek: testowy `hello-world`): za tydzień może oznaczać inny obraz.
+- Windows: komendy uruchamiaj w **Git Bash** z ustawionym `MSYS_NO_PATHCONV=1` (patrz `setup/README.md`). W PowerShellu część komend (`time`, `grep`, `2>/dev/null`) nie zadziała.
+- Wszystkie obrazy mają przypięty tag (`nginx:1.30`, `postgres:18`). Tag `latest` w labach nie występuje (wyjątek: testowy `hello-world`): za tydzień może oznaczać inny obraz.
 
 Komendy wpisuj po kolei. Gdy coś pójdzie inaczej niż w opisie, zajrzyj do tabeli [Gdy coś nie działa](#gdy-coś-nie-działa).
 
@@ -79,7 +79,7 @@ docker ps -a --filter ancestor=ubuntu:24.04
 ### 3. Serwer WWW w tle i cykl życia kontenera
 
 ```bash
-docker run -d --name web -p 8080:80 nginx:1.29
+docker run -d --name web -p 8080:80 nginx:1.30
 docker ps
 ```
 
@@ -121,7 +121,7 @@ Kontenera `web` na razie nie usuwaj (jeśli udało Ci się go usunąć, uruchom 
 Kontener `web` zajmuje port **8080 na Twoim laptopie**. Uruchom drugi nginx z tym samym mapowaniem:
 
 ```bash
-docker run -d --name web2 -p 8080:80 nginx:1.29
+docker run -d --name web2 -p 8080:80 nginx:1.30
 docker ps -a --filter name=web2
 ```
 
@@ -132,7 +132,7 @@ Usuń `web2` i uruchom go na innym porcie hosta:
 
 ```bash
 docker rm web2
-docker run -d --name web2 -p 8081:80 nginx:1.29
+docker run -d --name web2 -p 8081:80 nginx:1.30
 curl http://localhost:8081
 ```
 
@@ -193,7 +193,7 @@ Kontener `db` usuń razem z jego anonimowym wolumenem: `docker rm -f -v db`.
 
 ```bash
 docker volume create strona
-docker run -d --name web-v -p 8082:80 -v strona:/usr/share/nginx/html nginx:1.29
+docker run -d --name web-v -p 8082:80 -v strona:/usr/share/nginx/html nginx:1.30
 docker exec web-v sh -c 'echo "<h1>Plik z wolumenu</h1>" > /usr/share/nginx/html/test.html'
 curl http://localhost:8082/test.html
 ```
@@ -202,7 +202,7 @@ Usuń kontener i uruchom nowy z tym samym wolumenem:
 
 ```bash
 docker rm -f web-v
-docker run -d --name web-v2 -p 8082:80 -v strona:/usr/share/nginx/html nginx:1.29
+docker run -d --name web-v2 -p 8082:80 -v strona:/usr/share/nginx/html nginx:1.30
 curl http://localhost:8082/test.html
 docker volume inspect strona
 ```
@@ -213,7 +213,7 @@ Dla porównania zrób to samo **bez** wolumenu, na kontenerze `web` z kroku 3:
 docker exec web sh -c 'echo "bez wolumenu" > /usr/share/nginx/html/test.html'
 curl http://localhost:8080/test.html
 docker rm -f web
-docker run -d --name web -p 8080:80 nginx:1.29
+docker run -d --name web -p 8080:80 nginx:1.30
 curl http://localhost:8080/test.html
 ```
 
@@ -268,18 +268,18 @@ Uruchom go jeszcze raz z flagą `--init` (`docker run -d --init --name zegar …
 ### C. Tagi to tylko etykiety
 
 ```bash
-docker tag nginx:1.29 moj-nginx:1.0.0
+docker tag nginx:1.30 moj-nginx:1.0.0
 docker images --filter reference='*nginx*'
 docker rmi moj-nginx:1.0.0
 docker images --filter reference='*nginx*'
 ```
 
-✅ `nginx:1.29` i `moj-nginx:1.0.0` mają to samo `IMAGE ID`. `docker rmi` usuwa tylko etykietę (`Untagged`), obraz `nginx:1.29` zostaje.
+✅ `nginx:1.30` i `moj-nginx:1.0.0` mają to samo `IMAGE ID`. `docker rmi` usuwa tylko etykietę (`Untagged`), obraz `nginx:1.30` zostaje.
 
 ### D. Co zmieniło się w kontenerze
 
 ```bash
-docker run -d --name zmiany nginx:1.29
+docker run -d --name zmiany nginx:1.30
 docker exec zmiany sh -c 'echo test > /tmp/nowy.txt'
 docker diff zmiany
 docker cp zmiany:/etc/nginx/nginx.conf /tmp/nginx.conf
