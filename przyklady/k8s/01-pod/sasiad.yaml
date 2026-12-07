@@ -1,0 +1,42 @@
+# „Aplikacja sąsiada”: Deployment i Service sasiad-web, które stawiamy w INNYM namespace niż klient.yaml.
+# Bez namespace w pliku: namespace podajesz przy apply, np. kubectl -n <namespace-sasiada> apply -f sasiad.yaml.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sasiad-web
+  labels:
+    app: sasiad-web
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sasiad-web            # musi pasować do etykiet szablonu poda niżej
+  template:
+    metadata:
+      labels:
+        app: sasiad-web
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:1.30
+        ports:
+        - containerPort: 80
+        resources:
+          requests:
+            cpu: 50m
+            memory: 32Mi
+          limits:
+            cpu: 100m
+            memory: 64Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sasiad-web               # pełna nazwa w DNS: sasiad-web.<namespace>.svc.cluster.local
+spec:
+  selector:
+    app: sasiad-web              # ruch idzie do podów z tą etykietą
+  ports:
+  - name: http
+    port: 80                     # port Service
+    targetPort: 80               # port kontenera

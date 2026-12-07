@@ -59,5 +59,6 @@ Po szkoleniu, na własnym koncie, ten sam schemat działa z Docker Hub (`<REJEST
 | `An image does not exist locally with the tag` | Najpierw `docker tag`, potem `docker push`, ta sama nazwa w obu |
 | `invalid reference format: repository name must be lowercase` | W nazwie są wielkie litery. Wszystko małymi literami |
 | `aws: unknown command 'login'` | Za stare AWS CLI: zaktualizuj do 2.32+ (karta, punkt 2) |
+| Strona AWS `400 Bad Request` przy `aws login` (także z `--remote`), okno prywatne nie pomaga | Za stare AWS CLI (2.32.x bywa już odrzucane): zaktualizuj do najnowszej wersji (karta, punkt 2) |
 | `x509: certificate signed by unknown authority` | Proxy firmowe z inspekcją TLS, patrz [`docker-desktop.md`](docker-desktop.md#proxy) |
 | Klaster: `ImagePullBackOff`, w `kubectl describe pod` `not found` | Literówka w nazwie lub tagu, albo obraz zbudowany dla złej architektury (Mac M bez `--platform linux/amd64`) |

@@ -9,4 +9,10 @@ Gdzie śledzić DevOps, AI w DevOps i Kubernetesa po szkoleniu: [zrodla.md](zrod
 | Katalog | Dzień | Co jest w środku |
 |---|---|---|
 | [`docker/`](docker/) | 1 | [podstawy Dockera i komendy](docker/podstawy.md), [tmpfs](docker/tmpfs.md) |
-| [`prezentacja/`](prezentacja/) | 1–5 | slajdy w PDF: [dzień 1](prezentacja/Docker-K8s-D1.pdf) |
+| [`k8s/stack/`](k8s/stack/) | 2 | [mapa całego stacku: AWS, klaster i ToDos dzień po dniu](k8s/stack/stack.html) (HTML), [opis](k8s/stack/README.md) |
+| [`k8s/podstawy/`](k8s/podstawy/) | 2 | [kubectl: podstawowe komendy z opisem](k8s/podstawy/README.md), [jak działa Kubernetes](k8s/podstawy/jak-dziala-kubernetes.html) (HTML) |
+| [`k8s/deployment/`](k8s/deployment/) | 2 | [Deployment od środka: rollout, sondy, strategie](k8s/deployment/README.md), [sondy](k8s/deployment/sondy.md), [strategie wdrożeń](k8s/deployment/strategie-wdrozen.md), [wizualizacja](k8s/deployment/deployment.html) (HTML) |
+| [`k8s/ingress-gateway/`](k8s/ingress-gateway/) | 2 | [Service, Ingress, Gateway API](k8s/ingress-gateway/README.md) (z tabelą [kiedy Ingress, kiedy Gateway API](k8s/ingress-gateway/README.md#kiedy-ingress-kiedy-gateway-api)), [cert-manager i TLS](k8s/ingress-gateway/cert-manager.md), [on-prem: co zamiast load balancera chmury](k8s/ingress-gateway/on-prem.md), [diagram ruchu](k8s/ingress-gateway/diagram.html) (HTML), [canary w Gateway API: jak wagi dzielą ruch](k8s/ingress-gateway/canary.html) (HTML) |
+| [`k8s/rejestr/`](k8s/rejestr/) | 2 | [skąd klaster ma dostęp do ECR i kiedy potrzebny jest Secret docker-registry](k8s/rejestr/ecr.html) (HTML) |
+| [`k8s/lokalnie/`](k8s/lokalnie/) | 2, 5 | [Kubernetes na laptopie: kind, minikube, k3d i inne](k8s/lokalnie/README.md) |
+| [`prezentacja/`](prezentacja/) | 1–5 | slajdy w PDF: [dzień 1](prezentacja/Docker-K8s-D1.pdf), [dzień 2](prezentacja/Docker-K8s-D2.pdf) |
