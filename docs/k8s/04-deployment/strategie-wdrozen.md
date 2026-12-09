@@ -33,7 +33,7 @@ Wartości to liczby albo procenty z `replicas`. Procent `maxSurge` zaokrągla si
 
 Na wspólnym klastrze z ResourceQuota `maxSurge` może zablokować rollout: dodatkowy pod nie mieści się w quocie i nie powstaje. Widać to w `kubectl describe rs <nowy-rs>` (`exceeded quota`). Wtedy `maxSurge: 0`, `maxUnavailable: 1`.
 
-Warunek działania: **readinessProbe**. Bez niej Deployment uznaje nowy pod za gotowy, gdy tylko kontener wystartuje (szczegóły: [docs/k8s/deployment/sondy.md](sondy.md)).
+Warunek działania: **readinessProbe**. Bez niej Deployment uznaje nowy pod za gotowy, gdy tylko kontener wystartuje (szczegóły: [docs/k8s/04-deployment/sondy.md](sondy.md)).
 
 ### Recreate
 

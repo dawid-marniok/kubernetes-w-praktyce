@@ -71,7 +71,7 @@ kubectl delete -f ../05-service/clusterip.yaml -f ../03-deployment/deployment-ro
 | klaster szkoleniowy (EKS) | `traefik` | `<login>.<DOMENA>` (DNS wildcard → load balancer Traefika) | `curl http://<login>.<DOMENA>`, przeglądarka: `https://` z cert-managerem |
 | kind z Traefikiem | `traefik` | `<login>.local` | `kubectl port-forward -n traefik svc/traefik 8080:80`, `curl -H "Host: <login>.local" localhost:8080` |
 
-- Host tylko jeden poziom pod domeną: `apps-<login>.<DOMENA>`, nie `apps.<login>.<DOMENA>` (wildcard DNS i certyfikaty obejmują jeden poziom). Więcej: [`docs/k8s/ingress-gateway/README.md`](../../../docs/k8s/ingress-gateway/README.md).
+- Host tylko jeden poziom pod domeną: `apps-<login>.<DOMENA>`, nie `apps.<login>.<DOMENA>` (wildcard DNS i certyfikaty obejmują jeden poziom). Więcej: [`docs/k8s/05-ingress-gateway/README.md`](../../../docs/k8s/05-ingress-gateway/README.md).
 - API `networking.k8s.io/v1` (Ingress) jest stabilne i zostaje. `extensions/v1beta1` i `networking.k8s.io/v1beta1` nie istnieją od 1.22.
 - Community **ingress-nginx** (kubernetes/ingress-nginx) jest wycofany: koniec utrzymania 03.2026, bez poprawek bezpieczeństwa. Adnotacja `configuration-snippet` jest w nim domyślnie wyłączona od CVE-2025-1974. Nowe projekty: Gateway API (`../07-gateway-api/`).
 - Wszystko poza hostem, ścieżką i TLS (rewrite, przekierowania, limity) to adnotacje konkretnego kontrolera — przy zmianie kontrolera do przepisania.

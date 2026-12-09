@@ -141,7 +141,7 @@ spec:
 
 Trigger bez metryki, `cron`: `start: 0 8 * * 1-5`, `end: 0 18 * * 1-5`, `desiredReplicas: "2"`, `timezone: Europe/Warsaw`. Poza oknem `minReplicaCount: 0`, czyli zero podów. Kilka triggerów w jednym ScaledObject: wygrywa ten, który chce więcej replik.
 
-`keda.sh/v1alpha1` to produkcyjne API KEDA od lat. Co znaczy alpha w CRD projektu, a co w API Kubernetesa: [`crd/README.md`](../crd/README.md#wersje-api-alpha-beta-v1).
+`keda.sh/v1alpha1` to produkcyjne API KEDA od lat. Co znaczy alpha w CRD projektu, a co w API Kubernetesa: [`crd/README.md`](../12-crd/README.md#wersje-api-alpha-beta-v1).
 
 ## VPA: Vertical Pod Autoscaler
 

@@ -90,7 +90,7 @@ kubectl describe resourcequota
 ---
 
 ## Wskazówki
-- Jak działa klaster (architektura, droga od `kubectl apply` do kontenera, ruch do podów) na diagramach: otwórz w przeglądarce [`docs/k8s/podstawy/jak-dziala-kubernetes.html`](../../docs/k8s/podstawy/jak-dziala-kubernetes.html).
+- Jak działa klaster (architektura, droga od `kubectl apply` do kontenera, ruch do podów) na diagramach: otwórz w przeglądarce [`docs/k8s/02-podstawy/jak-dziala-kubernetes.html`](../../docs/k8s/02-podstawy/jak-dziala-kubernetes.html).
 - Brak zdarzeń? W nowym namespace jeszcze nic się nie wydarzyło — zrób krok 3. Zdarzenia znikają po godzinie.
 - `kubectl get events` sortuje „jak leci”; `kubectl events` od razu po czasie i ma wygodne `--for` i `--types`.
 - Filtr po czasie w `--field-selector` nie działa (pola czasu nie są wspierane w selektorze). Do „ostatnich minut” wystarczy `--sort-by=.lastTimestamp` i koniec listy.

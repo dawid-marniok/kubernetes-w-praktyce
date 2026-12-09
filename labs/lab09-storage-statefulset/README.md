@@ -96,7 +96,7 @@ kubectl delete pvc app-data
 
 - **Sprzątanie automatyczne.** Dopisz do StatefulSetu `persistentVolumeClaimRetentionPolicy` z `whenScaled: Delete` i `whenDeleted: Delete`. Powtórz krok 3 i 4: co się zmieniło?
 - **Jeden dysk RWO, dwa pody na różnych węzłach.** Deployment `shared` z 2 replikami, oba montują ten sam PVC `shared-rwo` (RWO), a `podAntiAffinity` po `kubernetes.io/hostname` rozpycha je na różne węzły. Który pod nie wystartuje i jaki event zobaczysz? Porównaj `nodeAffinity` w PV na klastrze szkoleniowym i na kind: przypięcie do strefy czy do węzła?
-- **RWX na klastrze szkoleniowym.** PVC `shared-rwx` z `ReadWriteMany`, bez `storageClassName`, i pod, który go montuje. Jaki event zobaczysz w `kubectl describe pvc shared-rwx`? Która usługa AWS dałaby RWX (podpowiedź: [`docs/k8s/storage/`](../../docs/k8s/storage/)) i dlaczego bazy nie trzyma się na dysku sieciowym NFS?
+- **RWX na klastrze szkoleniowym.** PVC `shared-rwx` z `ReadWriteMany`, bez `storageClassName`, i pod, który go montuje. Jaki event zobaczysz w `kubectl describe pvc shared-rwx`? Która usługa AWS dałaby RWX (podpowiedź: [`docs/k8s/07-storage/`](../../docs/k8s/07-storage/)) i dlaczego bazy nie trzyma się na dysku sieciowym NFS?
 - **Tylko kind (zasoby klastra):** statyczny PV `local-pv` (`hostPath`, 2Gi, `storageClassName: local-storage`, `persistentVolumeReclaimPolicy: Retain`) i PVC `local-pvc` 1Gi z tą samą klasą. Ile ma PVC po związaniu? Co się dzieje z PV po usunięciu PVC?
 
 ## Gdy coś nie działa

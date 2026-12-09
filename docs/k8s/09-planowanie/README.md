@@ -2,7 +2,7 @@
 
 **Wizualizacja:** [planowanie.html](planowanie.html). Otwórz plik w przeglądarce (dwuklik albo `open planowanie.html`). Są tam trzy symulatory: scheduler (filtr, ocena, bind, Pending z komunikatem `FailedScheduling`), taints i tolerations oraz cordon i drain z PodDisruptionBudget. Na końcu jest tabela „kiedy co” i komendy.
 
-Gotowe manifesty: `przyklady/k8s/15-affinity-taints/` (affinity, anti-affinity, spread, taints) i `przyklady/k8s/16-pdb/` (PDB i drain). Etykiety, tainty i drain zmienia tylko administrator, więc ćwiczysz na kind ([`../lokalnie/README.md`](../lokalnie/README.md)).
+Gotowe manifesty: `przyklady/k8s/15-affinity-taints/` (affinity, anti-affinity, spread, taints) i `przyklady/k8s/16-pdb/` (PDB i drain). Etykiety, tainty i drain zmienia tylko administrator, więc ćwiczysz na kind ([`../03-lokalnie/README.md`](../03-lokalnie/README.md)).
 
 ## Jak scheduler wybiera węzeł
 

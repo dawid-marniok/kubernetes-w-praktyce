@@ -118,7 +118,7 @@ Deployment przy RollingUpdate usuwa stary pod dopiero wtedy, gdy nowy jest **got
 - **Bez readiness** pod jest gotowy, gdy tylko kontener wystartuje. Aplikacja może jeszcze się ładować, a stare pody już znikają — użytkownicy dostają błędy 502/503.
 - **Z readiness** zepsuta wersja nigdy nie staje się gotowa, więc rollout stoi, a stare pody dalej obsługują ruch. `kubectl rollout status` czeka, a po `progressDeadlineSeconds` (domyślnie 600 s) Deployment dostaje warunek `ProgressDeadlineExceeded`. Cofnięcie robisz sam: `kubectl rollout undo`.
 
-Więcej o strategiach: [docs/k8s/deployment/strategie-wdrozen.md](strategie-wdrozen.md).
+Więcej o strategiach: [docs/k8s/04-deployment/strategie-wdrozen.md](strategie-wdrozen.md).
 
 ## Zmiana sond w podzie i w Deploymencie
 

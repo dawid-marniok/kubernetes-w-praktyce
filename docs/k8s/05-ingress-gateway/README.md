@@ -130,7 +130,7 @@ EndpointSlice  ── lista IP:port GOTOWYCH podów (readiness)
 pod  (Traefik łączy się bezpośrednio z IP poda, z pominięciem ClusterIP)
 ```
 
-Service jest tu „książką adresową”: Traefik bierze z jego EndpointSlice adresy podów i sam rozkłada ruch. Pod bez readiness wypada z EndpointSlice, więc nie dostaje ruchu także z Ingressu ([sondy](../deployment/sondy.md)). Każde ogniwo z komendą do sprawdzenia: [`diagram.html`](diagram.html).
+Service jest tu „książką adresową”: Traefik bierze z jego EndpointSlice adresy podów i sam rozkłada ruch. Pod bez readiness wypada z EndpointSlice, więc nie dostaje ruchu także z Ingressu ([sondy](../04-deployment/sondy.md)). Każde ogniwo z komendą do sprawdzenia: [`diagram.html`](diagram.html).
 
 ## Manifest
 

@@ -88,7 +88,7 @@ kubectl get pods -l 'app in (lab06-web,lab06-env)'
 
 **Gotowe wzorce manifestów:** [`przyklady/k8s/01-pod/`](../../przyklady/k8s/01-pod/). Skopiuj i przerób, zamiast pisać YAML od zera.
 
-- Sondy (startup, readiness, liveness) — co robią, jak liczyć czas, typowe błędy: [`docs/k8s/deployment/sondy.md`](../../docs/k8s/deployment/sondy.md).
+- Sondy (startup, readiness, liveness) — co robią, jak liczyć czas, typowe błędy: [`docs/k8s/04-deployment/sondy.md`](../../docs/k8s/04-deployment/sondy.md).
 - `kubectl explain pod.spec.containers.readinessProbe` — pola sondy z Twojego klastra.
 - Zmiana obrazu w istniejącym podzie przez `apply` działa. Zmiana sond, portów czy zasobów — nie (`Forbidden: pod updates may not change fields…`). Wtedy `kubectl delete -f plik.yaml` i `kubectl apply -f plik.yaml`.
 - `-c <kontener>` przy `exec` i `logs` w podzie z kilkoma kontenerami; bez tego trafiasz do pierwszego.

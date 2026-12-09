@@ -14,11 +14,11 @@ Pliki startowe w tym katalogu:
 | `apps.yaml` | dwie aplikacje (`lab08-app1` nginx, `lab08-app2` httpd) z Service'ami, strony w `/app1/` i `/app2/` |
 | `bluegreen-blue.yaml` | dla chętnych: blue/green — wersja blue (`nginx:1.28`) i Service `lab08-bg` |
 
-**Od trenera na czacie:** domena szkolenia (`<DOMENA>`, np. `k8s.marniok.dev`) i nazwa `ClusterIssuera` (do kroku 4). Klasa Ingress: `traefik` (`kubectl get ingressclass`). Każda nazwa `cokolwiek.<DOMENA>` wskazuje już w DNS na load balancer AWS, za którym stoi Traefik (rekord wildcard), więc Twój host działa bez wpisów w `hosts`. Jak to działa: [`docs/k8s/ingress-gateway/README.md`](../../docs/k8s/ingress-gateway/README.md).
+**Od trenera na czacie:** domena szkolenia (`<DOMENA>`, np. `k8s.marniok.dev`) i nazwa `ClusterIssuera` (do kroku 4). Klasa Ingress: `traefik` (`kubectl get ingressclass`). Każda nazwa `cokolwiek.<DOMENA>` wskazuje już w DNS na load balancer AWS, za którym stoi Traefik (rekord wildcard), więc Twój host działa bez wpisów w `hosts`. Jak to działa: [`docs/k8s/05-ingress-gateway/README.md`](../../docs/k8s/05-ingress-gateway/README.md).
 
 > Na kind (bez klastra szkoleniowego): klasa `traefik`, host `<login>.local` zamiast `<login>.<DOMENA>`, a zamiast DNS port-forward: `kubectl port-forward -n traefik svc/traefik 8080:80` w osobnym terminalu i `curl -H "Host: <login>.local" localhost:8080`. Krok 4 (Let's Encrypt) na kind nie zadziała: Let's Encrypt nie dotrze do Twojego laptopa. Instalacja Traefika na kind: [`setup/kind/README.md`](../../setup/kind/README.md), „Traefik na kind”.
 
-> **Lab robimy na EKS. U Ciebie on-prem?** Twoje polecenia w labie prawie się nie zmienią: ten sam Service, Ingress i adnotacja cert-managera. Zmienia się to, co przygotowuje administrator: adres dla kontrolera daje MetalLB albo kube-vip zamiast load balancera AWS, DNS to wildcard w firmowym DNS, a certyfikaty zwykle wystawia firmowe CA albo Let's Encrypt przez DNS-01. Porównanie ogniwo po ogniwie: [`docs/k8s/ingress-gateway/on-prem.md`](../../docs/k8s/ingress-gateway/on-prem.md), diagram z przełącznikiem EKS / on-prem: [`docs/k8s/ingress-gateway/diagram.html`](../../docs/k8s/ingress-gateway/diagram.html) (otwórz w przeglądarce).
+> **Lab robimy na EKS. U Ciebie on-prem?** Twoje polecenia w labie prawie się nie zmienią: ten sam Service, Ingress i adnotacja cert-managera. Zmienia się to, co przygotowuje administrator: adres dla kontrolera daje MetalLB albo kube-vip zamiast load balancera AWS, DNS to wildcard w firmowym DNS, a certyfikaty zwykle wystawia firmowe CA albo Let's Encrypt przez DNS-01. Porównanie ogniwo po ogniwie: [`docs/k8s/05-ingress-gateway/on-prem.md`](../../docs/k8s/05-ingress-gateway/on-prem.md), diagram z przełącznikiem EKS / on-prem: [`docs/k8s/05-ingress-gateway/diagram.html`](../../docs/k8s/05-ingress-gateway/diagram.html) (otwórz w przeglądarce).
 
 ---
 
@@ -108,7 +108,7 @@ curl -s -o /dev/null -w '%{http_code}\n' http://apps-<login>.<DOMENA>/
    kubectl exec deploy/lab08-web -- curl -s -o /dev/null -w '%{http_code}\n' http://<INTERNAL-IP>:<NODEPORT>
    ```
    Dlaczego na wspólnym klastrze nie wpisujemy `nodePort: 30036` na sztywno?
-3. **Blue/green przez selektor Service.** Dwie wersje działają obok siebie, a ruch przełączasz jednym polem w Service. Opis strategii: [`docs/k8s/deployment/strategie-wdrozen.md`](../../docs/k8s/deployment/strategie-wdrozen.md).
+3. **Blue/green przez selektor Service.** Dwie wersje działają obok siebie, a ruch przełączasz jednym polem w Service. Opis strategii: [`docs/k8s/04-deployment/strategie-wdrozen.md`](../../docs/k8s/04-deployment/strategie-wdrozen.md).
    1. Wersja blue i Service. Wersję rozpoznasz po nagłówku `Server` (`nginx/1.28.x` albo `nginx/1.30.x`):
       ```bash
       kubectl apply -f bluegreen-blue.yaml
@@ -148,7 +148,7 @@ curl -s -o /dev/null -w '%{http_code}\n' http://apps-<login>.<DOMENA>/
 - Certyfikat długo `READY False` → `kubectl describe challenge`. Najczęściej literówka w hoście albo host w `tls` inny niż w `rules`. Nie usuwaj i nie twórz Ingressu z Secretem w kółko: Let's Encrypt ma limit wystawień na domenę (wspólny dla całej grupy).
 - Przeglądarka ostrzega, certyfikat `TRAEFIK DEFAULT CERT` → Ingress bez sekcji `tls` albo certyfikat jeszcze się nie wystawił.
 - Host tylko jeden poziom pod domeną: `apps-<login>.<DOMENA>` działa, `apps.<login>.<DOMENA>` nie (DNS wildcard i certyfikat obejmują jeden poziom).
-- 503 → Service bez gotowych podów (selektor, readiness). Sondy: [`docs/k8s/deployment/sondy.md`](../../docs/k8s/deployment/sondy.md).
+- 503 → Service bez gotowych podów (selektor, readiness). Sondy: [`docs/k8s/04-deployment/sondy.md`](../../docs/k8s/04-deployment/sondy.md).
 - `curl …/app1` bez ukośnika zwraca `301` na `http://apps-<login>.<DOMENA>/app1/` (nginx dopisuje `/` do katalogu) — używaj `/app1/` albo `curl -L`.
 - `kubectl get endpoints` jest wycofane (ostrzeżenie od 1.33) — używaj `endpointslices`.
 - W obrazie nginx jest `curl` i `getent`, nie ma `wget` ani `nslookup`.

@@ -106,7 +106,7 @@ kubectl exec deploy/lab07-mysql -- mysql -uroot -pchangeme-<login> -e 'select ve
 
 **Gotowe wzorce manifestów:** [`przyklady/k8s/03-deployment/`](../../przyklady/k8s/03-deployment/), [`przyklady/k8s/02-replicaset/`](../../przyklady/k8s/02-replicaset/), [`przyklady/k8s/04-configmap-secret/`](../../przyklady/k8s/04-configmap-secret/). Skopiuj i przerób, zamiast pisać YAML od zera.
 
-- Ściągi: [`docs/k8s/deployment/strategie-wdrozen.md`](../../docs/k8s/deployment/strategie-wdrozen.md) (RollingUpdate, Recreate, blue/green, canary) i [`docs/k8s/deployment/sondy.md`](../../docs/k8s/deployment/sondy.md).
+- Ściągi: [`docs/k8s/04-deployment/strategie-wdrozen.md`](../../docs/k8s/04-deployment/strategie-wdrozen.md) (RollingUpdate, Recreate, blue/green, canary) i [`docs/k8s/04-deployment/sondy.md`](../../docs/k8s/04-deployment/sondy.md).
 - `kubectl explain deployment.spec.strategy.rollingUpdate` — pola strategii.
 - Etykieta `version: v1` w podach nie jest potrzebna do rolloutu. Przyda się w lab08: na etykiecie wersji opiera się blue/green.
 - Adnotacja `change-cause` przechodzi na kolejną rewizję, jeśli jej nie nadpiszesz. Po każdej zmianie: nowy opis (`--overwrite`) albo adnotacja w pliku.

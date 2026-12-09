@@ -219,7 +219,7 @@ kubectl top node
 - `--` oddziela opcje kubectl od komendy w kontenerze. Bez tego `kubectl exec web ls -la` potraktuje `-la` jako flagę kubectl.
 - `-c <kontener>` przy `logs` i `exec` w podzie z kilkoma kontenerami. Bez tego trafiasz do domyślnego (zwykle pierwszego).
 - `kubectl debug` przydaje się, gdy w obrazie nie ma powłoki (distroless) albo narzędzi. `--target` pozwala widzieć procesy kontenera aplikacji. Ephemeral container zostaje w podzie do jego usunięcia. Kopię (`--copy-to`) usuń sam: `kubectl delete pod web-debug`.
-- `port-forward` to narzędzie do testów z laptopa, nie sposób na wystawienie aplikacji. Do tego są Service i Ingress ([ingress-gateway](../ingress-gateway/README.md)).
+- `port-forward` to narzędzie do testów z laptopa, nie sposób na wystawienie aplikacji. Do tego są Service i Ingress ([ingress-gateway](../05-ingress-gateway/README.md)).
 
 ## Rollout
 
@@ -230,7 +230,7 @@ kubectl rollout undo deploy/web                 # wróć do poprzedniej
 kubectl rollout restart deploy/web              # nowe pody z tą samą konfiguracją
 ```
 
-Flaga `--record` jest wycofana. Opis zmiany w historii daje adnotacja `kubernetes.io/change-cause`. Więcej o rolloutach, sondach i strategiach: [`../deployment/README.md`](../deployment/README.md).
+Flaga `--record` jest wycofana. Opis zmiany w historii daje adnotacja `kubernetes.io/change-cause`. Więcej o rolloutach, sondach i strategiach: [`../04-deployment/README.md`](../04-deployment/README.md).
 
 ## Pod nie działa: wzorzec diagnozy
 
@@ -250,7 +250,7 @@ Zawsze ta sama kolejność:
 | `OOMKilled` (w `Last State`), kod 137 | przekroczony limit pamięci | `describe`, `resources.limits.memory`, `kubectl top pod` |
 | `CreateContainerConfigError` | brakuje czegoś do konfiguracji kontenera | ConfigMap, Secret lub klucz z `env`/`envFrom` nie istnieje — nazwa w Events |
 | `Completed` | proces skończył się kodem 0 | dla Joba to sukces; dla serwera (Deployment) znaczy, że komenda nie działa w tle — sprawdź `command`/`args` |
-| `Running`, ale READY `0/1` | readinessProbe nie przechodzi | `describe` → Events `Readiness probe failed`, ścieżka i port sondy ([sondy](../deployment/sondy.md)) |
+| `Running`, ale READY `0/1` | readinessProbe nie przechodzi | `describe` → Events `Readiness probe failed`, ścieżka i port sondy ([sondy](../04-deployment/sondy.md)) |
 | `Terminating` długo | pod czeka na zamknięcie procesu | proces ignoruje SIGTERM; poczekaj do końca `terminationGracePeriodSeconds` |
 
 Pod w ogóle się nie pojawił po `apply` Deploymentu? Problem jest piętro wyżej: `kubectl describe rs` albo `kubectl get events` (np. quota, Pod Security, brak `resources`).

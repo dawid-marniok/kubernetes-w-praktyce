@@ -88,4 +88,4 @@ kubectl get pvc                                     # pusto; dyski EBS znikają 
 - Dysk EBS jest w jednej strefie AZ. Pod z takim PVC może potem wystartować tylko na węźle z tej strefy. Gdy w strefie zabraknie miejsca, pod będzie `Pending` (`volume node affinity conflict`).
 - `allowVolumeExpansion: true` w klasie: powiększasz PVC, zmieniając `resources.requests.storage` (`kubectl edit pvc`). Zmniejszyć się nie da.
 - W innych chmurach to samo robią inne sterowniki CSI: Azure Disk (`disk.csi.azure.com`) i Azure Files (RWX) na AKS, Persistent Disk (`pd.csi.storage.gke.io`) na GKE. PVC w aplikacji wygląda tak samo.
-- Więcej: [Storage w Kubernetesie](../../../docs/k8s/storage/storage.html).
+- Więcej: [Storage w Kubernetesie](../../../docs/k8s/07-storage/storage.html).
