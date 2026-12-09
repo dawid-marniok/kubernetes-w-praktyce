@@ -20,3 +20,12 @@ Manifesty Kubernetesa nie mają `namespace:` (trafiają do Twojego domyślnego) 
 | [`k8s/05-service/`](k8s/05-service/) | 2 | Service, Ingress, Gateway API | lab08 | ClusterIP, NodePort, LoadBalancer, headless, ExternalName, pusty EndpointSlice |
 | [`k8s/06-ingress/`](k8s/06-ingress/) | 2 | Service, Ingress, Gateway API | lab08 | Ingress z hostem, ścieżki, TLS, ClusterIssuer cert-managera |
 | [`k8s/07-gateway-api/`](k8s/07-gateway-api/) | 2 | Service, Ingress, Gateway API | lab08 | Gateway, HTTPRoute, canary, rewrite |
+| [`k8s/08-storage/`](k8s/08-storage/) | 3 | Storage i StatefulSet | lab09 | PVC, pod z PVC, PostgreSQL na PVC, StorageClass EKS (gp3), PV statyczny EBS/EFS (admin) i kind |
+| [`k8s/09-statefulset/`](k8s/09-statefulset/) | 3 | Storage i StatefulSet | lab09 | StatefulSet z headless Service i PVC na pod |
+| [`k8s/10-daemonset/`](k8s/10-daemonset/) | 3 | DaemonSet, Job, CronJob | lab10 | agent na każdym węźle, zbieranie logów (kind) |
+| [`k8s/11-job-cronjob/`](k8s/11-job-cronjob/) | 3 | DaemonSet, Job, CronJob | lab10 | Job, Job Indexed, CronJob, `Forbid` przy długim przebiegu |
+| [`k8s/12-zasoby-qos/`](k8s/12-zasoby-qos/) | 3 | Zasoby, QoS, HPA | lab11 | Guaranteed, Burstable, OOMKilled, PriorityClass |
+| [`k8s/13-quota-limitrange/`](k8s/13-quota-limitrange/) | 3 | Zasoby, QoS, HPA | lab11 | ResourceQuota, quota z zakresem, LimitRange |
+| [`k8s/14-hpa/`](k8s/14-hpa/) | 3 | Zasoby, QoS, HPA | lab11 | HPA `autoscaling/v2`, zachowanie przy skalowaniu, generator ruchu |
+| [`k8s/15-affinity-taints/`](k8s/15-affinity-taints/) | 3 | Planowanie i utrzymanie | — | nodeAffinity, pod (anti-)affinity, topologySpread, taint i toleracja; ćwiczenie taint + PDB + drain na kind |
+| [`k8s/16-pdb/`](k8s/16-pdb/) | 3 | Planowanie i utrzymanie | — | PodDisruptionBudget i drain węzła (kind) |
