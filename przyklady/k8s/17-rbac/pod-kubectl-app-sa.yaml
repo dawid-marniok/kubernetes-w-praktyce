@@ -1,0 +1,17 @@
+# Pod, który woła API jako ServiceAccount app-sa: od 403 do yes (krok 4 w README).
+# Najpierw app-sa nie ma żadnej roli: kubectl w podzie dostaje Forbidden. Po Role i RoleBinding ten sam pod listuje pody.
+# Obraz registry.k8s.io/kubectl ma tylko kubectl, bez powłoki: komenda idzie w args, wynik czytasz w kubectl logs.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: kubectl-test
+spec:
+  serviceAccountName: app-sa        # ServiceAccount, którego token dostaje pod (kubectl create sa app-sa)
+  restartPolicy: Never              # jedno wywołanie: pod kończy się Completed albo Error
+  containers:
+  - name: kubectl
+    image: registry.k8s.io/kubectl:v1.35.0
+    args: ["get", "pods"]           # kubectl w podzie sam znajduje token SA i adres API
+    resources:
+      requests: {cpu: 10m, memory: 32Mi}
+      limits: {cpu: 200m, memory: 128Mi}

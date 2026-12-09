@@ -1,0 +1,79 @@
+# Trzy warstwy: frontend → backend → db, do kroków z politykami (zamiast dwóch kubectl create deployment z kroku 1).
+# Obraz nginx-unprivileged słucha na 8080, Service wystawia port 80.
+# W politykach wpisujesz port KONTENERA (8080), nie port Service (80).
+# Obraz ma curl, więc testujesz z kubectl exec bez dodatkowego poda.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: frontend}
+  template:
+    metadata:
+      labels: {app: frontend}
+    spec:
+      containers:
+      - name: web
+        image: nginxinc/nginx-unprivileged:1.30
+        ports: [{containerPort: 8080}]   # port kontenera: ten sam wpisujesz w NetworkPolicy
+        resources:
+          requests: {cpu: 20m, memory: 32Mi}
+          limits: {cpu: 200m, memory: 64Mi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: backend}
+  template:
+    metadata:
+      labels: {app: backend}
+    spec:
+      containers:
+      - name: web
+        image: nginxinc/nginx-unprivileged:1.30
+        ports: [{containerPort: 8080}]
+        resources:
+          requests: {cpu: 20m, memory: 32Mi}
+          limits: {cpu: 200m, memory: 64Mi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: db
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: db}
+  template:
+    metadata:
+      labels: {app: db}
+    spec:
+      containers:
+      - name: web
+        image: nginxinc/nginx-unprivileged:1.30
+        ports: [{containerPort: 8080}]
+        resources:
+          requests: {cpu: 20m, memory: 32Mi}
+          limits: {cpu: 200m, memory: 64Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+spec:
+  selector: {app: backend}
+  ports: [{port: 80, targetPort: 8080}]   # Service na 80 → kontener na 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: db
+spec:
+  selector: {app: db}
+  ports: [{port: 80, targetPort: 8080}]
