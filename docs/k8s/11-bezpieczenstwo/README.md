@@ -74,6 +74,8 @@ kubescape scan framework nsa <katalog>
 | `Connection timed out`, `download timed out` | polityka |
 | `Connection refused` | aplikacja |
 
+Diagnostyka sieci krok po kroku (droga pakietu, komunikat → warstwa, symulator polityk, jak zobaczyć odrzucony ruch w vpc-cni, Cilium, Calico): [siec-diagnostyka.html](siec-diagnostyka.html).
+
 ## DNS w podzie
 
 ```bash
