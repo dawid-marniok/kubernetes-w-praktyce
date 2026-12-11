@@ -26,6 +26,6 @@ kubectl get secret -l owner=helm             # historia release'u to Secrety w n
 helm uninstall demo && rm -rf demo-chart
 ```
 
-Bez `--wait` Helm uznaje sukces, gdy API przyjęło YAML; czy aplikacja działa, mówią mu dopiero `--wait` i sondy. W CI: `helm upgrade --install … --wait --rollback-on-failure --timeout 5m` (Helm 3: `--atomic`). Podgląd zmian przed upgrade'em: plugin [helm-diff](https://github.com/databus23/helm-diff) (`helm diff upgrade …`).
+Bez `--wait` Helm uznaje sukces, gdy API przyjęło YAML; czy aplikacja działa, mówią mu dopiero `--wait` i sondy. W CI: `helm upgrade --install … --wait --rollback-on-failure --timeout 5m` (Helm 3: `--atomic`).
 
 Ćwiczysz w [`labs/lab17-helm/`](../../../labs/lab17-helm/), składnia szablonów: [`docs/k8s/13-helm/skladnia.md`](../../../docs/k8s/13-helm/skladnia.md).

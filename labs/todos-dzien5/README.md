@@ -97,7 +97,6 @@ Nie usuwaj ToDos.
 
 - **Co zostaje po `helm uninstall`?** Nie rób tego na swoim ToDos, tylko pomyśl (albo sprawdź w rozwiązaniu): PVC `data-mongo-0`, Secret `todos-mongo`, PVC backupu. Kto je utworzył i co robi adnotacja `helm.sh/resource-policy: keep`?
 - **`--wait` a PVC.** Z backupem dodaj do `upgrade` flagę `--wait`. Dlaczego Helm 4 czeka do timeoutu, choć wszystkie pody są `Ready`? (Podpowiedź: `kubectl get pvc todos-backup` i StorageClass `WaitForFirstConsumer`.)
-- **`helm diff`.** `helm plugin install https://github.com/databus23/helm-diff`, potem `helm diff upgrade todos ./todos-chart -f values-prod.yaml …`: zmiany przed upgrade, jak `terraform plan`.
 
 ## Gdy coś nie działa
 
