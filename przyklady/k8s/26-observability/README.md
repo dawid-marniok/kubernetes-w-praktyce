@@ -57,6 +57,36 @@ kubectl logs crash                       # NotFound
 ```
 Loki: `{namespace="<login>", pod="crash"}` → `START` i `error: brak konfiguracji DATABASE_URL`. Pod zniknął, logi zostały.
 
+## Awarie na zawołanie
+
+Prowadzący włącza awarie skryptem [`app/kantyna/scenariusz.sh`](../../../app/kantyna/scenariusz.sh). Skrypt zmienia tylko ConfigMapę `kantyna-flags` w namespace `kantyna`, usługi czytają ją bez restartu. Ty masz w `kantyna` tylko odczyt, więc oglądasz efekt w Grafanie.
+
+```bash
+cd app/kantyna
+./scenariusz.sh pokaz                  # bieżące flagi
+./scenariusz.sh wolne-platnosci        # jedna awaria
+./scenariusz.sh reset bledy            # najpierw wyczyść, potem kolejna awaria
+./scenariusz.sh reset                  # stan bazowy: bez awarii, ruch ×2
+```
+
+Scenariusze dokładają się do bieżących flag. Żeby przejść z jednej awarii do drugiej, trzeba użyć `reset <scenariusz>`.
+
+**Ile się czeka:** kubelet odświeża zamontowaną ConfigMapę z opóźnieniem, więc efekt widać po 1–3 min (zwykle ok. 2,5 min). Alert ma `for: 1m` i przechodzi w Firing ok. 2 min później, czyli ok. 4–5 min od zmiany flagi.
+
+| Scenariusz | Flaga | Co widać | Alert |
+|---|---|---|---|
+| `wolne-platnosci` | `payments.latency_ms 1500` | p95 `orders-api` z ok. 30 ms do ponad 1 s, tylko `/api/orders`; w trace'ie span `bank authorize` trwa 1,5 s (kroki 1–4) | `KantynaHighLatencyP95` |
+| `bledy` | `orders-api.error_rate 0.3` | 30% odpowiedzi 5xx, w Loki `level="ERROR"` ze stack trace'em i `trace_id`, czerwone trace'y (krok 5) | `KantynaHighErrorRate` |
+| `odmowy` | `payments.error_rate 0.5` | `orders-api` zwraca 402 (płatność odrzucona) | `KantynaPaymentsFailing` |
+| `n-plus-1` | `orders-api.slow_menu_query` | ok. 20 spanów `SELECT` w jednym `GET /api/menu` | brak, widać w Tempo |
+| `kolejka` | `worker.processing_delay_ms 3000` | worker nie nadąża, rośnie kolejka SQS | `KantynaQueueBacklog` |
+| `ruch` | `loadgen.multiplier 4` | więcej żądań, CPU podów w górę | brak |
+| `reset` | wszystko neutralne, `loadgen.multiplier 2` | stan bazowy | alerty wygasają po kilku minutach |
+
+Pozostałe flagi bez skrótu w skrypcie zmienia się w ConfigMapie (`kubectl -n kantyna edit configmap kantyna-flags`). Należą do nich `orders-api.memory_leak_mb_per_min` (→ `KantynaPodOOMKilled`) i `db_pool_leak` (→ `KantynaDBPoolExhausted`). Pełna lista flag: [`app/kantyna/README.md`](../../../app/kantyna/README.md), sekcja „Flagi runtime”. Co robić, gdy alert odpali: [`app/kantyna/runbooks/`](../../../app/kantyna/runbooks/).
+
+Na wspólnym klastrze w Alerting widać też alerty z innych namespace'ów (`KubePodNotReady`, `CPUThrottlingHigh` …). Szukaj po nazwie `Kantyna` albo filtruj po `namespace="kantyna"`.
+
 ## Więcej zapytań na Kantynie
 
 | Co | Zapytanie |
