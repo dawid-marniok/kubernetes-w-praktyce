@@ -1,0 +1,23 @@
+{{- if .Values.networkPolicy.enabled }}
+# Do web tylko z namespace'u kontrolera Ingress. Port poda (8080), nie Service (80).
+# Pod solvera cert-managera nie ma app: todos-web, więc odnawianie todos-tls działa dalej.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ .Values.name }}-from-{{ .Values.networkPolicy.ingressNamespace }}
+  labels:
+    {{- include "todos-web.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "todos-web.selector" . | nindent 6 }}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ .Values.networkPolicy.ingressNamespace }}
+      ports:
+        - port: 8080
+          protocol: TCP
+{{- end }}

@@ -1,0 +1,5 @@
+ToDos API: Deployment/Service {{ .Values.name }} ({{ include "todos-api.image" . }}) w namespace {{ .Release.Namespace }}.
+Baza z Secretu {{ .Values.mongo.existingSecret }} (klucz {{ .Values.mongo.uriKey }}) — Secret musi istnieć przed instalacją.
+
+  kubectl -n {{ .Release.Namespace }} rollout status deploy/{{ .Values.name }}
+  kubectl -n {{ .Release.Namespace }} logs deploy/{{ .Values.name }} --tail=20

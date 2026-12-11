@@ -1,0 +1,6 @@
+ToDos web: Deployment/Service {{ .Values.name }} ({{ include "todos-web.image" . }}), backend http://{{ .Values.api.host }}:{{ .Values.api.port }}.
+{{- if .Values.ingress.enabled }}
+
+  https://{{ .Values.ingress.host }}
+  curl -s https://{{ .Values.ingress.host }}/api/health
+{{- end }}

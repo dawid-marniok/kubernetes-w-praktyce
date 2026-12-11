@@ -1,0 +1,6 @@
+apiVersion: v2
+name: todos-api
+description: ToDos API (Node.js) — Deployment, Service, HPA, ServiceAccount, NetworkPolicy
+type: application
+version: 0.1.0
+appVersion: "1.0.0"     # domyślny tag obrazu todos-api

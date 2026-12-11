@@ -1,0 +1,41 @@
+# ToDos API. Baza (MongoDB) to osobny release (groundhog2k/mongodb), web to osobny chart todos-web.
+# Nazwa obiektów jest stała (domyślnie „api”), a nie z nazwy release'u: nginx w web szuka backendu
+# pod nazwą Service z wartości web.apiHost, a NetworkPolicy po etykiecie app: todos-api.
+
+name: api                    # Deployment, Service, HPA i ServiceAccount
+
+image:
+  registry: ""               # WYMAGANE: <REJESTR> z karty, np. 123456789012.dkr.ecr.eu-central-1.amazonaws.com/jkowalski
+  repository: todos-api
+  tag: ""                    # puste = appVersion z Chart.yaml
+  pullPolicy: IfNotPresent
+
+port: 3001                   # containerPort i port Service (web.apiPort musi się zgadzać)
+
+mongo:
+  existingSecret: todos-mongo   # Secret z kluczem uri (mongodb://root:…@mongo:27017/todos?authSource=admin). Chart go nie tworzy
+  uriKey: uri
+
+hpa:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 4
+  cpu: 60                    # procent od requests.cpu
+replicas: 2                  # używane tylko przy hpa.enabled: false
+
+resources:
+  requests: {cpu: 50m, memory: 96Mi}
+  limits: {cpu: 300m, memory: 256Mi}
+
+networkPolicy:
+  enabled: true              # do api tylko od podów web, na port 3001
+  fromPodLabels:
+    app: todos-web
+
+otel:
+  enabled: false             # lab19: trace'y api w Tempo (OpenTelemetry Operator w namespace monitoring)
+  instrumentation: monitoring/otel
+  memoryLimit: 384Mi         # SDK zajmuje dodatkowe 50–100 Mi
+
+podAnnotations: {}
+extraEnv: []                 # dodatkowe zmienne, np. [{name: LOG_LEVEL, value: debug}]

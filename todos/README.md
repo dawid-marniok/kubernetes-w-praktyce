@@ -25,6 +25,8 @@ Traefik (ns traefik) ──:8080──► web ──:3001──► api ──:27
 
 Secret `todos-mongo` (hasło do bazy) celowo nie jest w plikach: tworzysz go poleceniem niżej.
 
+Te same ToDos jako trzy release'y Helma (własne charty api i web, gotowy chart MongoDB): [`helm/`](helm/).
+
 ## Wdrożenie od zera
 
 Wartości od trenera (te same co w dniu 2). Ustaw je raz w terminalu:

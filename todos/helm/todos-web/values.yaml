@@ -1,0 +1,34 @@
+# ToDos web: nginx serwuje zbudowany React i przekazuje /api/ do http://$API_HOST:$API_PORT (chart todos-api).
+
+name: web                    # Deployment, Service i ServiceAccount
+
+image:
+  registry: ""               # WYMAGANE: <REJESTR> z karty
+  repository: todos-web
+  tag: ""                    # puste = appVersion z Chart.yaml
+  pullPolicy: IfNotPresent
+
+replicas: 2
+
+api:
+  host: api                  # nazwa Service z chartu todos-api (jego wartość name)
+  port: 3001
+
+resources:
+  requests: {cpu: 25m, memory: 32Mi}
+  limits: {cpu: 100m, memory: 64Mi}
+
+ingress:
+  enabled: true
+  name: todos
+  className: traefik
+  host: ""                   # WYMAGANE przy ingress.enabled: todos-<login>.k8s.marniok.dev
+  clusterIssuer: letsencrypt-prod
+  tlsSecret: todos-tls
+  annotations: {}
+
+networkPolicy:
+  enabled: true              # do web tylko z namespace'u kontrolera Ingress, na port 8080
+  ingressNamespace: traefik
+
+podAnnotations: {}

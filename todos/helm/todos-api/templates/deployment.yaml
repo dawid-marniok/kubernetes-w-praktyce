@@ -1,0 +1,83 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.name }}
+  labels:
+    {{- include "todos-api.selector" . | nindent 4 }}
+    {{- include "todos-api.labels" . | nindent 4 }}
+spec:
+  {{- if not .Values.hpa.enabled }}
+  replicas: {{ .Values.replicas }}
+  {{- end }}
+  # przy HPA replicas celowo brak: każdy upgrade cofałby decyzję HPA
+  selector:
+    matchLabels:
+      {{- include "todos-api.selector" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "todos-api.selector" . | nindent 8 }}
+        {{- include "todos-api.labels" . | nindent 8 }}
+      {{- if or .Values.otel.enabled .Values.podAnnotations }}
+      annotations:
+        {{- if .Values.otel.enabled }}
+        instrumentation.opentelemetry.io/inject-nodejs: {{ .Values.otel.instrumentation | quote }}
+        {{- end }}
+        {{- with .Values.podAnnotations }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      {{- end }}
+    spec:
+      serviceAccountName: {{ .Values.name }}
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000                # USER node z obrazu, liczbowo
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: api
+          image: {{ include "todos-api.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.port }}
+          env:
+            - name: PORT
+              value: {{ .Values.port | quote }}
+            - name: MONGODB_URI
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.mongo.existingSecret }}
+                  key: {{ .Values.mongo.uriKey }}
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: spec.nodeName
+            {{- if .Values.otel.enabled }}
+            - name: OTEL_SERVICE_NAME
+              value: todos-api-{{ .Release.Namespace }}   # bez tego trace'y całej grupy zlałyby się w jeden serwis
+            {{- end }}
+            {{- with .Values.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+          resources:
+            requests:
+              {{- toYaml .Values.resources.requests | nindent 14 }}
+            limits:
+              cpu: {{ .Values.resources.limits.cpu }}
+              memory: {{ ternary .Values.otel.memoryLimit .Values.resources.limits.memory .Values.otel.enabled }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true   # api niczego nie zapisuje na dysk
+            capabilities:
+              drop: ["ALL"]

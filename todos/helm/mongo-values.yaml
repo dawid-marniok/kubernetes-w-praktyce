@@ -1,0 +1,95 @@
+# MongoDB dla ToDos z gotowego chartu groundhog2k/mongodb (https://github.com/groundhog2k/helm-charts/tree/master/charts/mongodb).
+#   helm repo add groundhog2k https://groundhog2k.github.io/helm-charts/
+#   helm upgrade --install mongo groundhog2k/mongodb --version 0.8.6 -f mongo-values.yaml
+#
+# Dlaczego ten chart: oficjalny obraz mongo (jak w dniach 2–4), zwykły StatefulSet z PVC, domyślnie non-root
+# i readOnlyRootFilesystem. Bitnami odpada: od 2025 darmowe obrazy są tylko w bitnamilegacy (bez aktualizacji).
+# Operator (MongoDB Controllers for Kubernetes) to CRD-y i uprawnienia na klaster: za dużo na jedną bazę ToDos.
+#
+# Co tworzy release „mongo”: StatefulSet mongo, Service mongo (ClusterIP) i mongo-internal (headless),
+# ServiceAccount mongo, ConfigMap mongo-scripts, NetworkPolicy mongo, PVC mongodb-volume-mongo-0.
+# Adres w Secrecie todos-mongo (mongodb://…@mongo:27017/…) zostaje bez zmian.
+
+fullnameOverride: mongo        # Service „mongo” = host w uri; bez tego nazwy byłyby z release'u
+
+image:
+  tag: "7.0"                   # jak w dniach 2–4. Domyślnie chart bierze 8.3 — PVC z danymi 7.0 podnoś przez 8.0, nie skokiem
+
+serviceAccount:
+  create: true
+  name: mongo
+
+# Konto i hasło roota z istniejącego Secretu todos-mongo (dzień 2). settings.rootUsername/rootPassword celowo puste:
+# wtedy chart nie tworzy własnego Secretu, a hasło nie ląduje w values ani w historii release'u.
+env:
+  - name: MONGO_INITDB_ROOT_USERNAME
+    valueFrom:
+      secretKeyRef:
+        name: todos-mongo
+        key: username
+  - name: MONGO_INITDB_ROOT_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: todos-mongo
+        key: password
+
+# Etykiety jak w dniu 4: NetworkPolicy i komendy z labów (-l app.kubernetes.io/part-of=todos) działają bez zmian
+customLabels:
+  app.kubernetes.io/part-of: todos
+podLabels:
+  app: todos-mongo
+  app.kubernetes.io/part-of: todos
+
+# Pod Security restricted: chart ustawia non-root na kontenerze, brakuje seccompProfile
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 999
+  runAsGroup: 999
+  fsGroup: 999
+  fsGroupChangePolicy: OnRootMismatch
+  supplementalGroups: [999]
+  seccompProfile:
+    type: RuntimeDefault
+
+resources:                     # requests = limits → QoS Guaranteed
+  requests: {cpu: 300m, memory: 512Mi}
+  limits: {cpu: 300m, memory: 512Mi}
+initResources:
+  requests: {cpu: 10m, memory: 16Mi}
+  limits: {cpu: 100m, memory: 32Mi}
+
+# Sondy chartu odpalają mongosh (cały Node.js). Przy 300m CPU domyślne 5 s timeoutu to za mało: rzadziej i z zapasem.
+startupProbe:
+  timeoutSeconds: 10
+  periodSeconds: 10
+  failureThreshold: 30
+livenessProbe:
+  initialDelaySeconds: 0       # startupProbe już poczekała
+  timeoutSeconds: 10
+  periodSeconds: 30
+readinessProbe:
+  initialDelaySeconds: 0
+  timeoutSeconds: 10
+  periodSeconds: 15
+
+storage:
+  requestedSize: 1Gi           # bez tego chart da emptyDir i dane znikną z podem
+  # className: gp3             # puste = domyślna klasa klastra
+  labels:
+    app.kubernetes.io/part-of: todos
+  # Przejęcie dysku z dnia 4 zamiast nowego PVC (najpierw usuń StatefulSet mongo z dnia 4, PVC zostaje):
+  # persistentVolumeClaimName: data-mongo-0
+
+# Do mongo tylko od api i (*) od Joba backupu. Dwa elementy from = LUB.
+networkPolicy:
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: todos-api
+        - podSelector:
+            matchLabels:
+              app: todos-backup
+      ports:
+        - port: 27017
+          protocol: TCP
