@@ -1,0 +1,27 @@
+# Adres podinfo z prod w przeglądarce, żeby widać było napis i kolor po commicie (demo prowadzącego).
+# Celowo poza app/: Argo CD nim nie zarządza. Prowadzący wgrywa go przed demem:
+#   kubectl create namespace gitops-demo && kubectl apply -f podinfo-ingress.yaml   (certyfikat LE ok. 1 min)
+# Na kind zamiast Ingressu: kubectl -n gitops-demo port-forward svc/podinfo-prod 9898:9898
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: podinfo
+  namespace: gitops-demo
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod   # cert-manager wystawi certyfikat do Secretu z tls.secretName
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts: [podinfo-gitops.k8s.marniok.dev]
+      secretName: podinfo-gitops-tls
+  rules:
+    - host: podinfo-gitops.k8s.marniok.dev
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:                  # Service tworzony przez Argo CD z chartu app/
+              service:
+                name: podinfo-prod
+                port:
+                  number: 9898

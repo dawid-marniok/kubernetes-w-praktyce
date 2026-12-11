@@ -1,0 +1,13 @@
+# Service, który podszywa się pod 8.8.8.8:53. Bez polityki API go przyjmie.
+# Bez poda pasującego do selektora ruch nigdzie nie trafia: pokazujemy tylko, że API to przepuszcza.
+apiVersion: v1
+kind: Service
+metadata:
+  name: falszywy-dns
+spec:
+  selector:
+    app: falszywy-dns
+  ports:
+  - port: 53
+    protocol: UDP
+  externalIPs: ["8.8.8.8"]

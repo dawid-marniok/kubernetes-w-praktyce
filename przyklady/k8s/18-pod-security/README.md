@@ -6,6 +6,8 @@
 
 | Plik | Co pokazuje |
 |---|---|
+| `vap-zakaz-external-ips.yaml` | ValidatingAdmissionPolicy (CEL) i binding: odrzuca Service z polem `externalIPs` (CVE-2020-8554). Demo prowadzącego |
+| `service-external-ips.yaml` | Service podszywający się pod `8.8.8.8:53` przez `externalIPs` |
 | `deployment-restricted.yaml` | Deployment, który przechodzi poziom `restricted`: `nginxinc/nginx-unprivileged:1.30` (UID 101, port 8080), `runAsNonRoot`, `seccompProfile: RuntimeDefault`, `allowPrivilegeEscalation: false`, `capabilities.drop: [ALL]`, `readOnlyRootFilesystem` + `emptyDir` na `/tmp`, limity |
 
 ## Krok po kroku
@@ -38,6 +40,25 @@ Co powinieneś zobaczyć: `kubectl run` wypisuje `Warning: would violate PodSecu
 
 ⚠ Nie ustawiaj `enforce` naprawdę. Odrzucenie poda (`Error from server (Forbidden): … violates PodSecurity "restricted:latest"`) zobaczysz na demie prowadzącego.
 
+**4. ValidatingAdmissionPolicy: zakaz externalIPs (demo prowadzącego)**
+
+Polityka i binding to obiekty całego klastra, więc tworzy je prowadzący. Twoja rola `edit` na to nie pozwala. Binding obejmuje tylko namespace `demo-vap`.
+```bash
+kubectl create ns demo-vap
+kubectl apply -n demo-vap -f service-external-ips.yaml --dry-run=server     # bez polityki: przechodzi
+kubectl apply -f vap-zakaz-external-ips.yaml
+kubectl apply -n demo-vap -f service-external-ips.yaml                      # odrzucone
+sed '/externalIPs/d' service-external-ips.yaml | kubectl apply -n demo-vap -f -   # czysty Service przechodzi
+kubectl -n demo-vap patch svc falszywy-dns -p '{"spec":{"externalIPs":["8.8.8.8"]}}'   # dopisanie też odrzucone
+```
+Co powinieneś zobaczyć: bez polityki `service/falszywy-dns created (server dry run)`. Każdy klaster, na którym nikt tego nie zablokował, przyjmie taki Service od każdego z `create services`, także EKS. Z polityką i przy tworzeniu, i przy `patch` pojawia się `ValidatingAdmissionPolicy 'zakaz-external-ips' with binding 'zakaz-external-ips' denied request: externalIPs są zabronione`. Pole `externalIPs: []` przechodzi, ale API je usuwa, więc to nie jest luka.
+
+Sprzątanie po demie:
+```bash
+kubectl delete -f vap-zakaz-external-ips.yaml
+kubectl delete ns demo-vap
+```
+
 ## Sprzątanie
 ```bash
 kubectl delete pod zwykly-nginx --ignore-not-found
@@ -58,4 +79,5 @@ kubectl label ns <ns> pod-security.kubernetes.io/enforce-version=v1.35     # opc
 | `Warning: would violate PodSecurity …` przy apply | `warn` — pod powstanie, ale trzeba poprawić |
 | Deployment jest, podów brak | `enforce` — przyczyna w `kubectl get events --field-selector reason=FailedCreate` |
 | `CreateContainerConfigError`, `runAsNonRoot` | obraz działa jako root albo ma nienumeryczny `USER` |
+| `denied request: externalIPs są zabronione` | ValidatingAdmissionPolicy z bindingiem `Deny`; polityka działa tylko przy tworzeniu i zmianie, wcześniejsze Service trzeba znaleźć: `kubectl get svc -A -o jsonpath='{range .items[?(@.spec.externalIPs)]}{.metadata.namespace}/{.metadata.name}{"\n"}{end}'` |
 | `CrashLoopBackOff`, `Read-only file system` | `readOnlyRootFilesystem` bez `emptyDir` na katalog, w którym aplikacja pisze |

@@ -1,0 +1,12 @@
+# Wartości do demo-chart z „Na zajęciach” (README): zamiast edycji values.yaml ręcznie
+# helm upgrade --install demo ./demo-chart -f values-demo.yaml --wait
+image:
+  repository: nginx
+  tag: "1.30"          # w cudzysłowie: bez niego YAML zrobi z 1.30 liczbę 1.3
+resources:              # requests: rezerwacja na węźle; limits: górna granica (quota w namespace wymaga obu)
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 200m
+    memory: 128Mi

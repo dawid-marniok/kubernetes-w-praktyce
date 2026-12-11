@@ -36,7 +36,9 @@ spec:
   containers:
   - name: kubectl
     image: registry.k8s.io/kubectl:v1.35.0
-    args: ["get", "pods"]          # zmień na ["delete", "pod", "test-readonly-sa"] → Forbidden
+    args: ["get", "pods"]
+    # Próba delete: osobny pod (README, krok 2). Spec poda jest niemutowalny,
+    # więc zmiana args tutaj + ponowny apply skończy się "pod updates may not change fields".
     resources:
       requests: {cpu: 10m, memory: 32Mi}
       limits: {cpu: 200m, memory: 128Mi}

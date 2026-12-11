@@ -1,0 +1,30 @@
+# Zakaz pola externalIPs w Service (CVE-2020-8554). Obiekty całego klastra: tworzy prowadzący.
+# Binding obejmuje tylko namespace demo-vap, żeby nie zmieniać klastra kursantom.
+# W prawdziwym klastrze usuń matchResources (wtedy polityka działa wszędzie).
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicy
+metadata:
+  name: zakaz-external-ips
+spec:
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+    - apiGroups: [""]
+      apiVersions: ["v1"]
+      operations: ["CREATE", "UPDATE"]   # UPDATE: inaczej wystarczy patch po utworzeniu
+      resources: ["services"]
+  validations:
+  - expression: "!has(object.spec.externalIPs)"
+    message: "externalIPs są zabronione"
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata:
+  name: zakaz-external-ips
+spec:
+  policyName: zakaz-external-ips
+  validationActions: [Deny]            # bezpieczniej zacząć od [Warn]
+  matchResources:
+    namespaceSelector:
+      matchLabels:
+        kubernetes.io/metadata.name: demo-vap
