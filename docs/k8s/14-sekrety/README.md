@@ -2,6 +2,8 @@
 
 **Wizualizacja:** [sekrety.html](sekrety.html) (otwórz plik w przeglądarce: dwuklik albo `open sekrety.html`). Animowana droga sekretu dla ośmiu podejść (zwykły Secret, Sealed Secrets, SOPS, zmienne w CI/CD, External Secrets, Secrets Store CSI, Vault Agent Injector, SDK w aplikacji): kto pobiera, gdzie ląduje, czy powstaje kopia w etcd. Do tego rotacja hasła krok po kroku (plik kontra `env`), podpięcie AWS, Azure i Vault w ESO oraz wybór podejścia.
 
+**Który sejf?** [sejfy.html](sejfy.html): porównanie lżejszych alternatyw dla Vaulta (Infisical, OpenBao, AWS Secrets Manager, Azure Key Vault, GCP Secret Manager, Bitwarden, SaaS) pod kątem dojrzałości, popularności i utrzymania, z filtrami i gotowym `SecretStore` dla ESO. Do tego narzędzia synchronizacji (ESO, CSI) i certyfikaty (cert-manager kontra sejf).
+
 W dniu 2 Secret był base64 w YAML-u. base64 to kodowanie, nie szyfrowanie: plik `secret.yaml` w repo to hasło w repo. W firmach hasła mieszkają w sejfie: Azure Key Vault, AWS Secrets Manager albo Parameter Store, HashiCorp Vault, Google Secret Manager. Ta ściąga mówi, jak dowieźć je do poda i czy sejf zastępuje Secret, czy działa razem z nim.
 
 Demo prowadzącego krok po kroku, z plikami: [`przyklady/k8s/25-external-secrets/`](../../../przyklady/k8s/25-external-secrets/) (AWS Secrets Manager → Secret, rotacja). Na k8s-sages magazyn wpuszcza tylko namespace prowadzącego, więc sam ćwiczysz po szkoleniu, na własnym klastrze i z własnym sejfem.
