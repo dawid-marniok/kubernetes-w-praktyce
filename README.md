@@ -35,6 +35,7 @@ Zajęcia 9:00–17:00, przerwy 10:45–11:00, 13:00–13:45 (obiad) i 15:00–15
 |---|---|
 | [`setup/`](setup/) | przygotowanie laptopa, dostęp do klastra, lokalny klaster kind |
 | [`labs/`](labs/) | laby: cel, kroki (podstawowe i dla chętnych), warunek SUKCES, wskazówki |
+| [`todos/`](todos/) | ToDos gotowe do wdrożenia: wszystkie manifesty z dni 2–4 i polecenia, stan wyjściowy dla dnia 5 |
 | [`app/`](app/) | aplikacje do labów, m.in. ToDos (frontend React, API Node.js, MongoDB) |
 | [`przyklady/`](przyklady/) | gotowe Dockerfile i manifesty z zajęć (`docker/`, `k8s/`) |
 | [`docs/`](docs/) | ściągi do tematów, spis w [`docs/README.md`](docs/README.md): `docker/` (dzień 1) i `k8s/` — podstawy i kubectl, Deployment (rollout, sondy, strategie), Ingress i Gateway API (z cert-managerem i wariantem on-prem). Pliki `.html` otwierasz w przeglądarce. Katalogi dochodzą razem z labami danego dnia |
